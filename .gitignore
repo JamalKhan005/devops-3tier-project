@@ -19,3 +19,4 @@ __pycache__/
 docs/screenshots/*.txt.tmp
 tfplan
 tests/playwright/results/
+~$*
