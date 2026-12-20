@@ -12,6 +12,7 @@
 - Cloud: terraform apply done (13 resources, eu-north-1). Ansible done (3 servers). Jenkins build #1 SUCCESS (feature/k8s branch): tests, Sonar gate PASSED, Trivy, Playwright. Push/Deploy skipped (non-main).
 - Docker Hub: jk0005/carvault-{backend,frontend}:1.0.0 + latest pushed. App live on EC2 port 80.
 - Monitoring: all 8 Prometheus targets up, Grafana dashboard provisioned, AppDown alert fired and recovered.
+- GitHub Actions CI green on feature/evidence-and-fixes (trivy-action pinned to v0.36.0).
 - GitHub webhook -> Jenkins created; Actions secrets DOCKERHUB_USERNAME/TOKEN set.
 - docs/ACCESS.md (git-ignored) and docs/CarVault-DevOps-Report.docx generated (scripts/make_report.py).
 
