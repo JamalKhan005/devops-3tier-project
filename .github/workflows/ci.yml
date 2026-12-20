@@ -1,0 +1,68 @@
+name: CI
+on:
+  push: { branches: [main, dev, "feature/**"] }
+  pull_request: { branches: [main, dev] }
+
+env:
+  IMAGE_TAG: ${{ github.run_number }}-${{ github.sha }}
+
+jobs:
+  test-build-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: backend/package-lock.json }
+
+      - name: Backend unit tests
+        working-directory: backend
+        run: npm ci && npm test
+
+      - name: Build images
+        run: |
+          docker build -t jk0005/carvault-backend:ci backend
+          docker build -t jk0005/carvault-frontend:ci frontend
+
+      - name: Trivy scan (fail on CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: "jk0005/carvault-backend:ci", severity: CRITICAL, exit-code: "1", scanners: vuln }
+      - uses: aquasecurity/trivy-action@0.28.0
+        with: { image-ref: "jk0005/carvault-frontend:ci", severity: CRITICAL, exit-code: "1", scanners: vuln }
+
+      - name: Start the stack
+        env: { DB_PASSWORD: ci, DB_ROOT_PASSWORD: ci, JWT_SECRET: ci-secret, DEMO_PASSWORD: Ci-Test-123, APP_PORT: "8081", IMAGE_TAG: ci }
+        run: |
+          docker compose up -d --no-build
+          for i in $(seq 40); do curl -sf localhost:8081/health && break; sleep 3; done
+
+      - name: Playwright tests
+        working-directory: tests/playwright
+        env: { BASE_URL: "http://localhost:8081", APP_PASSWORD: Ci-Test-123 }
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Selenium tests
+        working-directory: tests/selenium
+        env: { BASE_URL: "http://localhost:8081", APP_PASSWORD: Ci-Test-123 }
+        run: |
+          pip install -r requirements.txt
+          pytest -q
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: playwright-report, path: tests/playwright/playwright-report }
+
+      - name: Push images (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env: { DH_USER: "${{ secrets.DOCKERHUB_USERNAME }}", DH_TOKEN: "${{ secrets.DOCKERHUB_TOKEN }}" }
+        run: |
+          echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+          for i in backend frontend; do
+            docker tag jk0005/carvault-$i:ci jk0005/carvault-$i:gha-${{ github.run_number }}
+            docker tag jk0005/carvault-$i:ci jk0005/carvault-$i:latest
+            docker push jk0005/carvault-$i:gha-${{ github.run_number }}
+            docker push jk0005/carvault-$i:latest
+          done
