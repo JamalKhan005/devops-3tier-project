@@ -10,6 +10,8 @@ jenkins_plugins:
   - workflow-aggregator
   - git
   - github
+  - github-branch-source
+  - cloudbees-folder
   - configuration-as-code
   - job-dsl
   - credentials-binding
