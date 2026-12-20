@@ -1,0 +1,23 @@
+# Non-secret settings. Secrets live in group_vars/all/vault.yml (encrypted, git-ignored).
+dockerhub_user: jk0005
+image_tag: latest
+github_repo_url: https://github.com/JamalKhan005/devops-3tier-project.git
+app_dir: /opt/carvault
+sonar_dir: /opt/sonarqube
+monitoring_dir: /opt/monitoring
+swap_size_mb: 2048
+jenkins_plugins:
+  - workflow-aggregator
+  - git
+  - github
+  - configuration-as-code
+  - job-dsl
+  - credentials-binding
+  - ssh-agent
+  - sonar
+  - junit
+  - htmlpublisher
+  - pipeline-stage-view
+  - timestamper
+  - ws-cleanup
+  - build-timeout

@@ -1,0 +1,75 @@
+- name: Create SonarQube directory
+  ansible.builtin.file: { path: "{{ sonar_dir }}", state: directory, mode: "0750" }
+
+- name: Deploy SonarQube compose file
+  ansible.builtin.template: { src: docker-compose.yml.j2, dest: "{{ sonar_dir }}/docker-compose.yml", mode: "0600" }
+
+- name: Start SonarQube + Postgres
+  community.docker.docker_compose_v2: { project_src: "{{ sonar_dir }}", state: present }
+
+- name: Wait until SonarQube is UP
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/system/status
+    return_content: true
+  register: sonar_status
+  until: sonar_status.json is defined and sonar_status.json.status == 'UP'
+  retries: 60
+  delay: 10
+
+- name: Check whether admin password is already changed
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/authentication/validate
+    url_username: admin
+    url_password: "{{ vault_sonar_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: sonar_auth
+
+- name: Change default admin password
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/users/change_password
+    method: POST
+    url_username: admin
+    url_password: admin
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body: { login: admin, previous_password: admin, password: "{{ vault_sonar_admin_password }}" }
+    status_code: [204]
+  when: not sonar_auth.json.valid
+  no_log: true
+
+- name: Check for an existing Jenkins token file
+  ansible.builtin.stat: { path: "{{ sonar_dir }}/jenkins.token" }
+  register: sonar_token_file
+
+- name: Generate analysis token for Jenkins
+  ansible.builtin.uri:
+    url: http://localhost:9000/api/user_tokens/generate
+    method: POST
+    url_username: admin
+    url_password: "{{ vault_sonar_admin_password }}"
+    force_basic_auth: true
+    body_format: form-urlencoded
+    body: { name: "jenkins-{{ ansible_date_time.epoch }}" }
+    return_content: true
+  register: sonar_token
+  when: not sonar_token_file.stat.exists
+  no_log: true
+
+- name: Save token on the server (root-only)
+  ansible.builtin.copy:
+    content: "{{ sonar_token.json.token }}"
+    dest: "{{ sonar_dir }}/jenkins.token"
+    mode: "0600"
+  when: not sonar_token_file.stat.exists
+  no_log: true
+
+- name: Read token
+  ansible.builtin.slurp: { src: "{{ sonar_dir }}/jenkins.token" }
+  register: sonar_token_b64
+  no_log: true
+
+- name: Expose token to later roles
+  ansible.builtin.set_fact:
+    sonar_jenkins_token: "{{ sonar_token_b64.content | b64decode }}"
+  no_log: true

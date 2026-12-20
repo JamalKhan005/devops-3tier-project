@@ -1,0 +1,37 @@
+- name: Create app directories
+  ansible.builtin.file: { path: "{{ item }}", state: directory, owner: ubuntu, mode: "0750" }
+  loop: ["{{ app_dir }}", "{{ app_dir }}/db"]
+
+- name: Authorize Jenkins deploy key for the ubuntu user
+  ansible.posix.authorized_key:
+    user: ubuntu
+    key: "{{ hostvars[groups['ci'][0]].jenkins_deploy_pubkey }}"
+  when: hostvars[groups['ci'][0]].jenkins_deploy_pubkey is defined
+
+- name: Copy compose file and DB schema
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../{{ item.src }}"
+    dest: "{{ app_dir }}/{{ item.dest }}"
+    owner: ubuntu
+    mode: "0644"
+  loop:
+    - { src: docker-compose.yml, dest: docker-compose.yml }
+    - { src: db/init.sql, dest: db/init.sql }
+
+- name: Write .env with secrets from the vault
+  ansible.builtin.template: { src: env.j2, dest: "{{ app_dir }}/.env", owner: ubuntu, mode: "0600" }
+  no_log: true
+
+# Images only exist on Docker Hub after the first pipeline run, so a failed pull is tolerated here.
+# The Jenkins "Deploy" stage (and re-running this playbook) bring the stack up.
+- name: Start the application stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ app_dir }}"
+    pull: always
+    state: present
+  register: app_up
+  failed_when: false
+
+- name: Report app status
+  ansible.builtin.debug:
+    msg: "{{ 'App stack is up' if (app_up.failed | default(false)) == false else 'Images not on Docker Hub yet - run the Jenkins pipeline, it will deploy.' }}"

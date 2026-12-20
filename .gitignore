@@ -17,3 +17,4 @@ tests/playwright/node_modules/
 __pycache__/
 .venv/
 docs/screenshots/*.txt.tmp
+tfplan
