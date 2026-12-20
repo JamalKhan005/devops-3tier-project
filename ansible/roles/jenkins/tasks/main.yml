@@ -46,6 +46,7 @@
       JENKINS_ADMIN_PASSWORD={{ vault_jenkins_admin_password }}
       DOCKERHUB_USER={{ dockerhub_user }}
       DOCKERHUB_TOKEN={{ vault_dockerhub_token }}
+      GITHUB_TOKEN={{ vault_github_token | default('') }}
       SONAR_TOKEN={{ sonar_jenkins_token }}
       APP_HOST={{ hostvars[groups['app'][0]].private_ip }}
       CI_TEST_PASSWORD={{ vault_ci_test_password | default('Ci-Test-123') }}
@@ -91,30 +92,28 @@
   retries: 40
   delay: 6
 
-- name: Has the pipeline job run before?
-  ansible.builtin.uri:
-    url: http://localhost:8080/job/carvault/api/json
-    url_username: admin
-    url_password: "{{ vault_jenkins_admin_password }}"
-    force_basic_auth: true
-    return_content: true
-  register: job
-  failed_when: false
-
-- name: Is the Jenkinsfile on the job branch already?
-  ansible.builtin.uri:
-    url: "https://raw.githubusercontent.com/JamalKhan005/devops-3tier-project/{{ jenkins_job_branch }}/Jenkinsfile"
-    status_code: [200, 404]
-  register: jf
-  delegate_to: localhost
-  become: false
-
-- name: Trigger the first build (so dashboards have data)
+# The old single-branch job (type "Pipeline") is replaced by a Multibranch job of the same name.
+- name: Remove the old single-branch pipeline job if it still exists
   ansible.builtin.shell: |
     set -e
     J=$(mktemp)
-    CRUMB=$(curl -s -c $J -u admin:"$PW" http://localhost:8080/crumbIssuer/api/json | jq -r '.crumbRequestField+":"+.crumb')
-    curl -s -b $J -u admin:"$PW" -H "$CRUMB" -X POST http://localhost:8080/job/carvault/build
+    TYPE=$(curl -s -u admin:"$PW" http://localhost:8080/job/carvault/api/json | jq -r '._class // empty')
+    if [ "$TYPE" = "org.jenkinsci.plugins.workflow.job.WorkflowJob" ]; then
+      CRUMB=$(curl -s -c $J -u admin:"$PW" http://localhost:8080/crumbIssuer/api/json | jq -r '.crumbRequestField+":"+.crumb')
+      curl -s -b $J -u admin:"$PW" -H "$CRUMB" -X POST http://localhost:8080/job/carvault/doDelete
+      echo deleted
+    fi
   environment: { PW: "{{ vault_jenkins_admin_password }}" }
-  when: job.status == 200 and job.json.lastBuild is none and jf.status == 200
+  register: old_job
+  changed_when: "'deleted' in old_job.stdout"
+  no_log: true
+
+# Re-apply JCasC (creates the multibranch job after the old one is gone) and rescan branches.
+- name: Reload JCasC configuration
+  ansible.builtin.shell: |
+    J=$(mktemp)
+    CRUMB=$(curl -s -c $J -u admin:"$PW" http://localhost:8080/crumbIssuer/api/json | jq -r '.crumbRequestField+":"+.crumb')
+    curl -s -b $J -u admin:"$PW" -H "$CRUMB" -X POST http://localhost:8080/configuration-as-code/reload -o /dev/null -w "%{http_code}"
+  environment: { PW: "{{ vault_jenkins_admin_password }}" }
+  when: old_job.changed
   no_log: true
