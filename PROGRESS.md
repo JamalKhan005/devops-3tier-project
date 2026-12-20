@@ -18,3 +18,9 @@
 1. Optional: untrack backend/coverage + backend/junit.xml (committed by mistake) and add to .gitignore.
 2. Screenshots: Jenkins green + one deliberately failing run, Docker Hub tags, AWS console, GitHub PRs/Actions.
 3. When done: `cd terraform && terraform destroy` (I show the plan first).
+
+## Update: automatic CI triggering (Multibranch)
+- Jenkins job `carvault` is now a Multibranch Pipeline (branches main, dev, demo/*, PR-*). Verified: merging PR #11 into dev started dev build #2 by itself ("Push event to branch dev") and it passed.
+- Failing demo: PR #12 (`demo/failing-test`, broken Playwright assertion). GitHub Actions went RED automatically. Jenkins PR job is waiting on the GitHub API quota (anonymous = 60/h, exhausted by scans).
+- Fix: run `scripts/set-github-token.sh` (hidden prompt) then `cd ansible && ansible-playbook site.yml --limit ci`. After the demo: close PR #12 without merging and delete branch `demo/failing-test`.
+- Branch `feature/multibranch-ci` pushed (not yet PR'd to dev for the filter + token changes).
