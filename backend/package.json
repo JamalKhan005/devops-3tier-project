@@ -1,0 +1,29 @@
+{
+  "name": "carvault-backend",
+  "version": "1.0.0",
+  "description": "CarVault car inventory REST API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "jest --coverage --reporters=default --reporters=jest-junit",
+    "lint": "node --check src/app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "cors": "2.8.5",
+    "express": "4.21.2",
+    "jsonwebtoken": "9.0.2",
+    "mysql2": "3.11.5",
+    "prom-client": "15.1.3"
+  },
+  "devDependencies": {
+    "jest": "29.7.0",
+    "jest-junit": "16.0.0",
+    "supertest": "7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": ["src/**/*.js", "!src/server.js"],
+    "coverageReporters": ["lcov", "text-summary"]
+  }
+}

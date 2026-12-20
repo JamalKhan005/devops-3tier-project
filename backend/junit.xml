@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="9" failures="0" errors="0" time="0.649">
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-20T15:14:46" time="0.601" tests="9">
+    <testcase classname=" GET /health returns ok" name=" GET /health returns ok" time="0.032">
+    </testcase>
+    <testcase classname=" login succeeds with valid credentials and returns a token" name=" login succeeds with valid credentials and returns a token" time="0.014">
+    </testcase>
+    <testcase classname=" login fails with wrong password" name=" login fails with wrong password" time="0.004">
+    </testcase>
+    <testcase classname=" login requires username and password" name=" login requires username and password" time="0.002">
+    </testcase>
+    <testcase classname=" items require a token" name=" items require a token" time="0.003">
+    </testcase>
+    <testcase classname=" list items with a valid token" name=" list items with a valid token" time="0.006">
+    </testcase>
+    <testcase classname=" create item validates input" name=" create item validates input" time="0.009">
+    </testcase>
+    <testcase classname=" create item succeeds" name=" create item succeeds" time="0.005">
+    </testcase>
+    <testcase classname=" /metrics exposes prometheus counters" name=" /metrics exposes prometheus counters" time="0.007">
+    </testcase>
+  </testsuite>
+</testsuites>

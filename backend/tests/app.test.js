@@ -1,0 +1,78 @@
+const request = require('supertest');
+const bcrypt = require('bcryptjs');
+const { createApp } = require('../src/app');
+
+const hash = bcrypt.hashSync('secret123', 4);
+// Fake pool: answers queries based on the SQL text.
+const pool = {
+  query: jest.fn(async (sql, params) => {
+    if (sql.startsWith('SELECT 1')) return [[{ 1: 1 }]];
+    if (sql.includes('FROM users')) {
+      return [params[0] === 'admin' ? [{ id: 1, username: 'admin', password_hash: hash }] : []];
+    }
+    if (sql.includes('FROM items')) return [[{ id: 1, name: '911', brand: 'Porsche', year: 2022, price: 100, status: 'available' }]];
+    if (sql.startsWith('INSERT INTO items')) return [{ insertId: 7 }];
+    return [[]];
+  }),
+};
+const app = createApp(pool, { jwtSecret: 'test' });
+
+async function token() {
+  const res = await request(app).post('/api/login').send({ username: 'admin', password: 'secret123' });
+  return res.body.token;
+}
+
+test('GET /health returns ok', async () => {
+  const res = await request(app).get('/health');
+  expect(res.status).toBe(200);
+  expect(res.body.status).toBe('ok');
+});
+
+test('login succeeds with valid credentials and returns a token', async () => {
+  const res = await request(app).post('/api/login').send({ username: 'admin', password: 'secret123' });
+  expect(res.status).toBe(200);
+  expect(res.body.token).toBeDefined();
+});
+
+test('login fails with wrong password', async () => {
+  const res = await request(app).post('/api/login').send({ username: 'admin', password: 'nope' });
+  expect(res.status).toBe(401);
+});
+
+test('login requires username and password', async () => {
+  const res = await request(app).post('/api/login').send({});
+  expect(res.status).toBe(400);
+});
+
+test('items require a token', async () => {
+  expect((await request(app).get('/api/items')).status).toBe(401);
+});
+
+test('list items with a valid token', async () => {
+  const res = await request(app).get('/api/items').set('Authorization', `Bearer ${await token()}`);
+  expect(res.status).toBe(200);
+  expect(res.body).toHaveLength(1);
+});
+
+test('create item validates input', async () => {
+  const t = await token();
+  const bad = await request(app).post('/api/items').set('Authorization', `Bearer ${t}`).send({ name: 'X' });
+  expect(bad.status).toBe(400);
+  const badYear = await request(app).post('/api/items').set('Authorization', `Bearer ${t}`)
+    .send({ name: 'X', brand: 'Y', year: 1200, price: 5 });
+  expect(badYear.status).toBe(400);
+});
+
+test('create item succeeds', async () => {
+  const res = await request(app).post('/api/items').set('Authorization', `Bearer ${await token()}`)
+    .send({ name: 'Supra', brand: 'Toyota', year: 2021, price: 55000, status: 'available' });
+  expect(res.status).toBe(201);
+  expect(res.body.id).toBe(7);
+});
+
+test('/metrics exposes prometheus counters', async () => {
+  await request(app).get('/health');
+  const res = await request(app).get('/metrics');
+  expect(res.text).toContain('http_requests_total');
+  expect(res.text).toContain('http_request_duration_seconds');
+});
