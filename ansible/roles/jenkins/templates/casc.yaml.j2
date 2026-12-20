@@ -1,7 +1,7 @@
 # Jenkins Configuration as Code - managed by Ansible. ${VARS} are read from /etc/jenkins-secrets.env
 jenkins:
   systemMessage: "CarVault CI - configured by Ansible"
-  numExecutors: 2
+  numExecutors: 1
   securityRealm:
     local:
       allowsSignup: false
@@ -12,6 +12,8 @@ jenkins:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
 unclassified:
+  gitHubConfiguration:
+    apiRateLimitChecker: NoThrottle
   location:
     url: "http://{{ ansible_host }}:8080/"
 credentials:
@@ -36,13 +38,28 @@ credentials:
 {{ deploy_priv.content | b64decode | indent(20, true) }}
 jobs:
   - script: >
-      pipelineJob('carvault') {
-        description('CarVault: Sonar -> build -> Trivy -> UI tests -> push -> deploy')
-        definition {
-          cpsScm {
-            scm { git { remote { url('{{ github_repo_url }}') }; branches('*/{{ jenkins_job_branch }}') } }
-            scriptPath('Jenkinsfile')
+      multibranchPipelineJob('carvault') {
+        displayName('CarVault CI/CD')
+        description('Builds every branch and pull request: tests, Sonar gate, Trivy, UI tests. Only main pushes images and deploys.')
+        branchSources {
+          branchSource {
+            source {
+              github {
+                id('carvault-github')
+                repoOwner('JamalKhan005')
+                repository('devops-3tier-project')
+                repositoryUrl('{{ github_repo_url | regex_replace("\\.git$", "") }}')
+                configuredByUrl(true)
+                traits {
+                  gitHubBranchDiscovery { strategyId(1) }
+                  gitHubPullRequestDiscovery { strategyId(1) }
+                  headWildcardFilter { includes('{{ jenkins_branch_filter }}'); excludes('') }
+                }
+              }
+            }
           }
         }
-        triggers { githubPush(); scm('H/5 * * * *') }
+        factory { workflowBranchProjectFactory { scriptPath('Jenkinsfile') } }
+        orphanedItemStrategy { discardOldItems { numToKeep(10) } }
+        triggers { periodicFolderTrigger { interval('30m') } }
       }
