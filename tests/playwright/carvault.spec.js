@@ -14,7 +14,7 @@ test('login with wrong password shows an error', async ({ page }) => {
   await page.fill('#username', USER);
   await page.fill('#password', 'definitely-wrong');
   await page.click('#login-btn');
-  await expect(page.locator('#login-error')).toContainText('Invalid credentials');
+  await expect(page.locator('#login-error')).toContainText('Wrong password (deliberately broken for demo)');
 });
 
 test('login succeeds and shows the inventory', async ({ page }) => {
