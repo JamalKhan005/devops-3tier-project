@@ -1,0 +1,9 @@
+$ pytest -q  (Selenium)
+cachedir: .pytest_cache
+rootdir: /t
+collecting ... collected 2 items
+
+test_carvault.py::test_login PASSED                                      [ 50%]
+test_carvault.py::test_add_item PASSED                                   [100%]
+
+============================== 2 passed in 4.91s ===============================

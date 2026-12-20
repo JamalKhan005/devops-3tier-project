@@ -1,0 +1,7 @@
+$ SonarQube project carvault
+quality gate: OK
+code_smells 1
+bugs 0
+vulnerabilities 0
+coverage 48.4
+ncloc 366

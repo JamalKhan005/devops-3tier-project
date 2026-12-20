@@ -1,0 +1,6 @@
+$ npx playwright test
+  ✓  1 carvault.spec.js:12:1 › login with wrong password shows an error (1.8s)
+  ✓  2 carvault.spec.js:20:1 › login succeeds and shows the inventory (1.7s)
+  ✓  3 carvault.spec.js:27:1 › add a car and see it in the list (2.1s)
+  ✓  4 carvault.spec.js:38:1 › search filters the list (1.8s)
+  4 passed (8.9s)

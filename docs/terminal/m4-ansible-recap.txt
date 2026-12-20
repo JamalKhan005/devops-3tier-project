@@ -1,0 +1,11 @@
+$ ansible-playbook site.yml   (PLAY RECAP)
+PLAY RECAP *********************************************************************
+app-server                 : ok=23   changed=17   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+ci-server                  : ok=23   changed=14   unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+monitoring-server          : ok=26   changed=19   unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# ci-server re-run after fixes
+PLAY RECAP *********************************************************************
+ci-server                  : ok=49   changed=3    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0   
+

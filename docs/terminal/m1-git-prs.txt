@@ -1,0 +1,13 @@
+$ gh pr list
+4	Kubernetes manifests, README, healthcheck + base image CVE fixes	feature/k8s	OPEN	2026-12-20T15:59:40Z
+3	CI/CD pipelines and UI tests	feature/cicd-tests	OPEN	2026-12-20T15:59:38Z
+2	Terraform infra + Ansible roles + monitoring as code	feature/infra	OPEN	2026-12-20T15:59:35Z
+1	Add CarVault 3-tier app (backend, frontend, DB, compose)	feature/app	OPEN	2026-12-20T15:15:04Z
+
+$ git branch -r
+  origin/dev
+  origin/feature/app
+  origin/feature/cicd-tests
+  origin/feature/infra
+  origin/feature/k8s
+  origin/main

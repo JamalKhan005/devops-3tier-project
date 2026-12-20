@@ -1,11 +1,12 @@
 - name: Java + fontconfig
-  ansible.builtin.apt: { name: [openjdk-17-jre-headless, fontconfig], state: present }
+  ansible.builtin.apt: { name: [openjdk-21-jre-headless, fontconfig], state: present }
 
 - name: Jenkins apt key
   ansible.builtin.get_url:
-    url: https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+    url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
     dest: /etc/apt/keyrings/jenkins-keyring.asc
     mode: "0644"
+    force: true
 
 - name: Jenkins apt repo
   ansible.builtin.apt_repository:
@@ -51,6 +52,9 @@
   no_log: true
   notify: restart jenkins
 
+- name: Ensure override dir exists
+  ansible.builtin.file: { path: /etc/systemd/system/jenkins.service.d, state: directory }
+
 - name: systemd override (skip setup wizard, load JCasC, load secrets)
   ansible.builtin.copy:
     dest: /etc/systemd/system/jenkins.service.d/override.conf
@@ -62,13 +66,15 @@
       EnvironmentFile=/etc/jenkins-secrets.env
   notify: restart jenkins
 
-- name: Ensure override dir exists
-  ansible.builtin.file: { path: /etc/systemd/system/jenkins.service.d, state: directory }
-
 - name: JCasC config (users, credentials, pipeline job)
   ansible.builtin.template: { src: casc.yaml.j2, dest: /var/lib/jenkins/casc.yaml, owner: jenkins, group: jenkins, mode: "0600" }
   no_log: true
   notify: restart jenkins
+
+- name: Clear any failed state from earlier start attempts
+  ansible.builtin.command: systemctl reset-failed jenkins
+  changed_when: false
+  failed_when: false
 
 - name: Start Jenkins
   ansible.builtin.systemd: { name: jenkins, state: started, enabled: true, daemon_reload: true }
