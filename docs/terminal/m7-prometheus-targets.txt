@@ -1,0 +1,11 @@
+$ curl http://51.20.189.127/health   # app on EC2
+{"status":"ok"}
+$ prometheus targets
+cadvisor         ci-server          up
+cadvisor         app-server         up
+cadvisor         monitoring-server  up
+carvault-backend app-server         up
+node-exporter    monitoring-server  up
+node-exporter    ci-server          up
+node-exporter    app-server         up
+prometheus                          up

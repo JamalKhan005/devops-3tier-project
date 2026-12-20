@@ -1,0 +1,17 @@
+$ Jenkins build #1 (carvault) - stages
+[Pipeline] { (Checkout)
+[Pipeline] { (Backend unit tests)
+[2026-12-20T16:14:04.701Z] Test Suites: 1 passed, 1 total
+[2026-12-20T16:14:04.701Z] Tests:       9 passed, 9 total
+[Pipeline] { (SonarQube analysis + quality gate)
+[2026-12-20T16:14:51.627Z] 16:14:49.603 INFO  QUALITY GATE STATUS: PASSED - View details on http://localhost:9000/dashboard?id=carvault
+[Pipeline] { (Build images)
+[Pipeline] { (Trivy scan)
+[2026-12-20T16:15:29.428Z] Total: 3 (HIGH: 3, CRITICAL: 0)
+[Pipeline] { (UI tests (Playwright))
+[2026-12-20T16:16:55.967Z]   4 passed (7.5s)
+[Pipeline] { (Push to Docker Hub)
+Stage "Push to Docker Hub" skipped due to when conditional
+[Pipeline] { (Deploy to app-server)
+Stage "Deploy to app-server" skipped due to when conditional
+Finished: SUCCESS

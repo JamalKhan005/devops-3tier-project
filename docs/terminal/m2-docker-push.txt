@@ -1,0 +1,6 @@
+de18c5931176: Pushed
+1.0.0: digest: sha256:24f14b8dad4f9de2cd94d6dbf619cffa907968eb36dbc9f650205a8dcfde36c9 size: 856
+latest: digest: sha256:24f14b8dad4f9de2cd94d6dbf619cffa907968eb36dbc9f650205a8dcfde36c9 size: 856
+400c1de759f4: Pushed
+1.0.0: digest: sha256:fe87be80fbfad6f46436317a2546b96a8263977747a3cab12e4ab21cc4abb4d5 size: 856
+latest: digest: sha256:fe87be80fbfad6f46436317a2546b96a8263977747a3cab12e4ab21cc4abb4d5 size: 856

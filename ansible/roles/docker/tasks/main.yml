@@ -1,0 +1,17 @@
+- name: Install Docker engine and compose plugin (Ubuntu packages)
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2]
+    state: present
+
+- name: Enable and start Docker
+  ansible.builtin.service: { name: docker, state: started, enabled: true }
+
+- name: Allow ubuntu user to use docker
+  ansible.builtin.user: { name: ubuntu, groups: docker, append: true }
+
+- name: Log in to Docker Hub (avoids pull rate limits; needs token in vault)
+  community.docker.docker_login:
+    username: "{{ dockerhub_user }}"
+    password: "{{ vault_dockerhub_token }}"
+  when: vault_dockerhub_token != 'CHANGE_ME'
+  no_log: true

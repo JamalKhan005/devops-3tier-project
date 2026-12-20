@@ -1,0 +1,11 @@
+$ kubectl -n carvault scale deploy/backend --replicas=4
+deployment.apps/backend scaled
+$ kubectl -n carvault get pods -l app=backend
+NAME                       READY   STATUS        RESTARTS       AGE
+backend-6ff8994755-6vsl6   1/1     Running       0              41s
+backend-6ff8994755-jqmdc   1/1     Running       0              34s
+backend-6ff8994755-pf44w   1/1     Running       0              20s
+backend-6ff8994755-wvzxh   1/1     Running       0              20s
+backend-8484f5fc75-wzfgd   1/1     Terminating   1 (111s ago)   2m53s
+$ kubectl -n carvault scale deploy/backend --replicas=2
+deployment.apps/backend scaled

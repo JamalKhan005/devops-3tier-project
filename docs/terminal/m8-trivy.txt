@@ -1,0 +1,4 @@
+$ trivy image --severity CRITICAL jk0005/carvault-{backend,frontend}:1.0.0
+backend: Total: 0 (CRITICAL: 0)
+frontend: Total: 0 (CRITICAL: 0)
+(before patch: backend 2+4 CRITICAL, frontend 3 CRITICAL; fixed with apk upgrade + npm removal)
