@@ -1,0 +1,114 @@
+- name: Java + fontconfig
+  ansible.builtin.apt: { name: [openjdk-17-jre-headless, fontconfig], state: present }
+
+- name: Jenkins apt key
+  ansible.builtin.get_url:
+    url: https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+    dest: /etc/apt/keyrings/jenkins-keyring.asc
+    mode: "0644"
+
+- name: Jenkins apt repo
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/"
+    filename: jenkins
+
+- name: Install Jenkins
+  ansible.builtin.apt: { name: jenkins, state: present, update_cache: true }
+
+- name: Let jenkins use docker
+  ansible.builtin.user: { name: jenkins, groups: docker, append: true }
+
+- name: Plugin manager jar
+  ansible.builtin.get_url:
+    url: "https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/{{ jenkins_plugin_manager_version }}/jenkins-plugin-manager-{{ jenkins_plugin_manager_version }}.jar"
+    dest: /opt/jenkins-plugin-manager.jar
+    mode: "0644"
+
+- name: Install plugins (re-runs only when the list changes)
+  ansible.builtin.shell: |
+    java -jar /opt/jenkins-plugin-manager.jar --war /usr/share/java/jenkins.war \
+      --plugin-download-directory /var/lib/jenkins/plugins --plugins {{ jenkins_plugins | join(' ') }} \
+      && chown -R jenkins:jenkins /var/lib/jenkins/plugins \
+      && touch /var/lib/jenkins/.plugins-{{ jenkins_plugins | join(',') | hash('md5') }}
+  args: { creates: "/var/lib/jenkins/.plugins-{{ jenkins_plugins | join(',') | hash('md5') }}" }
+
+- name: Read deploy key
+  ansible.builtin.slurp: { src: /opt/jenkins-deploy/id_ed25519 }
+  register: deploy_priv
+  no_log: true
+
+- name: Secrets environment file (root-only)
+  ansible.builtin.copy:
+    dest: /etc/jenkins-secrets.env
+    mode: "0600"
+    content: |
+      JENKINS_ADMIN_PASSWORD={{ vault_jenkins_admin_password }}
+      DOCKERHUB_USER={{ dockerhub_user }}
+      DOCKERHUB_TOKEN={{ vault_dockerhub_token }}
+      SONAR_TOKEN={{ sonar_jenkins_token }}
+      APP_HOST={{ hostvars[groups['app'][0]].private_ip }}
+      CI_TEST_PASSWORD={{ vault_ci_test_password | default('Ci-Test-123') }}
+  no_log: true
+  notify: restart jenkins
+
+- name: systemd override (skip setup wizard, load JCasC, load secrets)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jenkins.service.d/override.conf
+    mode: "0644"
+    content: |
+      [Service]
+      Environment="JAVA_OPTS=-Djava.awt.headless=true -Djenkins.install.runSetupWizard=false -Xmx1536m"
+      Environment="CASC_JENKINS_CONFIG=/var/lib/jenkins/casc.yaml"
+      EnvironmentFile=/etc/jenkins-secrets.env
+  notify: restart jenkins
+
+- name: Ensure override dir exists
+  ansible.builtin.file: { path: /etc/systemd/system/jenkins.service.d, state: directory }
+
+- name: JCasC config (users, credentials, pipeline job)
+  ansible.builtin.template: { src: casc.yaml.j2, dest: /var/lib/jenkins/casc.yaml, owner: jenkins, group: jenkins, mode: "0600" }
+  no_log: true
+  notify: restart jenkins
+
+- name: Start Jenkins
+  ansible.builtin.systemd: { name: jenkins, state: started, enabled: true, daemon_reload: true }
+
+- name: Apply pending restarts now
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for Jenkins
+  ansible.builtin.uri:
+    url: http://localhost:8080/login
+    status_code: [200, 403]
+  register: j
+  until: j.status in [200, 403]
+  retries: 40
+  delay: 6
+
+- name: Has the pipeline job run before?
+  ansible.builtin.uri:
+    url: http://localhost:8080/job/carvault/api/json
+    url_username: admin
+    url_password: "{{ vault_jenkins_admin_password }}"
+    force_basic_auth: true
+    return_content: true
+  register: job
+  failed_when: false
+
+- name: Is the Jenkinsfile on the job branch already?
+  ansible.builtin.uri:
+    url: "https://raw.githubusercontent.com/JamalKhan005/devops-3tier-project/{{ jenkins_job_branch }}/Jenkinsfile"
+    status_code: [200, 404]
+  register: jf
+  delegate_to: localhost
+  become: false
+
+- name: Trigger the first build (so dashboards have data)
+  ansible.builtin.shell: |
+    set -e
+    J=$(mktemp)
+    CRUMB=$(curl -s -c $J -u admin:"$PW" http://localhost:8080/crumbIssuer/api/json | jq -r '.crumbRequestField+":"+.crumb')
+    curl -s -b $J -u admin:"$PW" -H "$CRUMB" -X POST http://localhost:8080/job/carvault/build
+  environment: { PW: "{{ vault_jenkins_admin_password }}" }
+  when: job.status == 200 and job.json.lastBuild is none and jf.status == 200
+  no_log: true
