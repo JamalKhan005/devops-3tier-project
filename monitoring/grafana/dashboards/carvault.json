@@ -279,8 +279,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[2m]))",
-          "legendFormat": "{{name}}"
+          "expr": "sum by (host, container) (label_replace(rate(container_cpu_usage_seconds_total{id=~\"/system.slice/docker-.*scope\"}[2m]), \"container\", \"$1\", \"id\", \".*docker-(.{12}).*\"))",
+          "legendFormat": "{{host}} {{container}}"
         }
       ],
       "fieldConfig": {
@@ -307,8 +307,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (container_memory_working_set_bytes{name!=\"\"})",
-          "legendFormat": "{{name}}"
+          "expr": "sum by (host, container) (label_replace(container_memory_working_set_bytes{id=~\"/system.slice/docker-.*scope\"}, \"container\", \"$1\", \"id\", \".*docker-(.{12}).*\"))",
+          "legendFormat": "{{host}} {{container}}"
         }
       ],
       "fieldConfig": {

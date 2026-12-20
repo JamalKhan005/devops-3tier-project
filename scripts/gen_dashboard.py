@@ -26,8 +26,8 @@ panels += [
     panel("Targets up", ['count(up == 1)'], 19, 0, 5, 4, "stat", "short", ["up"]),
     panel("CPU usage % (per host)", ['100 - (avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100)'], 0, 4, 12, 8, unit="percent"),
     panel("Memory usage % (per host)", ['(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100'], 12, 4, 12, 8, unit="percent"),
-    panel("Container CPU (cores)", ['sum by (name) (rate(container_cpu_usage_seconds_total{name!=""}[2m]))'], 0, 12, 12, 8, legends=["{{name}}"]),
-    panel("Container memory", ['sum by (name) (container_memory_working_set_bytes{name!=""})'], 12, 12, 12, 8, unit="bytes", legends=["{{name}}"]),
+    panel("Container CPU (cores)", ['sum by (host, container) (label_replace(rate(container_cpu_usage_seconds_total{id=~"/system.slice/docker-.*scope"}[2m]), "container", "$1", "id", ".*docker-(.{12}).*"))'], 0, 12, 12, 8, legends=["{{host}} {{container}}"]),
+    panel("Container memory", ['sum by (host, container) (label_replace(container_memory_working_set_bytes{id=~"/system.slice/docker-.*scope"}, "container", "$1", "id", ".*docker-(.{12}).*"))'], 12, 12, 12, 8, unit="bytes", legends=["{{host}} {{container}}"]),
     panel("Request rate by route", ['sum by (route, status) (rate(http_requests_total[1m]))'], 0, 20, 12, 8, unit="reqps", legends=["{{route}} {{status}}"]),
     panel("Latency p50 / p95 / p99", [
         'histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[2m])))',

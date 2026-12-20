@@ -33,7 +33,7 @@
     url_password: admin
     force_basic_auth: true
     body_format: form-urlencoded
-    body: { login: admin, previous_password: admin, password: "{{ vault_sonar_admin_password }}" }
+    body: { login: admin, previousPassword: admin, password: "{{ vault_sonar_admin_password }}" }
     status_code: [204]
   when: not sonar_auth.json.valid
   no_log: true

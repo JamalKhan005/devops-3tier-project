@@ -1,0 +1,2 @@
+$ docker stop carvault-backend-1   # on app-server
+carvault-backend-1

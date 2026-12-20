@@ -18,3 +18,5 @@ __pycache__/
 .venv/
 docs/screenshots/*.txt.tmp
 tfplan
+tests/playwright/results/
+~$*
