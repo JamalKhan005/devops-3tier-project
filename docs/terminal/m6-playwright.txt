@@ -1,6 +1,16 @@
-$ npx playwright test
-  ✓  1 carvault.spec.js:12:1 › login with wrong password shows an error (1.8s)
+$ npx playwright test   # stage "UI tests (Playwright)" in Jenkins carvault/main build #3
+Running 9 tests using 1 worker
+
+  ✓  1 carvault.spec.js:12:1 › login with wrong password shows an error (1.7s)
   ✓  2 carvault.spec.js:20:1 › login succeeds and shows the inventory (1.7s)
-  ✓  3 carvault.spec.js:27:1 › add a car and see it in the list (2.1s)
-  ✓  4 carvault.spec.js:38:1 › search filters the list (1.8s)
-  4 passed (8.9s)
+  ✓  3 carvault.spec.js:27:1 › add a car and see it in the list (2.0s)
+  ✓  4 carvault.spec.js:38:1 › search filters the list (1.7s)
+  ✓  5 carvault.spec.js:44:1 › a new user can register and is logged in (1.9s)
+  ✓  6 carvault.spec.js:64:1 › change the status of a car from the list (2.1s)
+  ✓  7 carvault.spec.js:72:1 › edit a car (3.1s)
+  ✓  8 carvault.spec.js:84:1 › delete a car (2.6s)
+  ✓  9 carvault.spec.js:93:1 › add-car form stays inside its card (1.7s)
+
+  Slow test file: carvault.spec.js (18.4s)
+  Consider splitting slow test files to speed up parallel execution
+  9 passed (19.2s)

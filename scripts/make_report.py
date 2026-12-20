@@ -93,6 +93,10 @@ rows = [("Module", "Result"),
 t = doc.add_table(rows=len(rows), cols=2); t.style = "Light Grid Accent 1"
 for i, (a, b) in enumerate(rows):
     t.cell(i, 0).text, t.cell(i, 1).text = a, b
+doc.add_heading("Architecture", 1)
+doc.add_picture(str(ROOT / "docs/architecture.png"), width=Inches(6.5))
+doc.add_paragraph("Three tiers (nginx frontend, Express backend, MySQL), deployed to three AWS servers created by Terraform and configured by Ansible. "
+                  "Jenkins and GitHub Actions run the pipeline; Prometheus and Grafana monitor from a separate server.")
 last = None
 def add(img, head, cap):
     global last

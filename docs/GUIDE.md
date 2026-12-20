@@ -4,6 +4,8 @@ This guide tells you how to shut everything down, bring it back up, log in to ev
 
 ## 1. Big picture
 
+![Architecture](architecture.png)
+
 | Where | What runs | Created by |
 |---|---|---|
 | Your laptop (WSL + Docker Desktop) | App via docker compose, Minikube (Kubernetes), all your tools | you / this repo |
@@ -163,13 +165,18 @@ Branch layout used:
 
 | Branch | Purpose |
 |---|---|
-| `main` | Stable branch. The pipelines push images and deploy only from here. Branch protection is not enabled yet; you can turn it on in GitHub Settings > Branches |
+| `main` | Stable branch. The pipelines push images and deploy only from here. Branch protection is ON: changes arrive only through pull requests (no direct pushes, no force-push, no deletion) |
 | `dev` | Integration branch. Feature branches are merged here first |
 | `feature/app` | The app (backend, frontend, DB schema, compose) - PR #1 |
 | `feature/infra` | Terraform, Ansible, monitoring as code - PR #2 |
 | `feature/cicd-tests` | Jenkinsfile, GitHub Actions, Sonar config, Playwright and Selenium tests - PR #3 |
 | `feature/k8s` | Kubernetes manifests, README, image CVE fixes - PR #4 |
 | `feature/evidence-and-fixes` | Ansible fixes found during deployment, dashboard fixes, screenshots, report, this guide - PR #5 |
+| `feature/registration`, `feature/crud` | Sign-up, then edit / status / delete cars - PRs #6, #7 (release to main: #8) |
+| `feature/sonar-gate-fixes` | Fixes for the SonarQube quality gate - PR #9 (release: #10) |
+| `feature/multibranch-ci` | Jenkins Multibranch pipeline, webhook automation, GitHub token credential - PRs #11, #13 |
+| `demo/failing-test` | Deliberately failing pull request (#12), closed without merging, branch deleted |
+| `feature/untrack-build-artifacts`, `feature/final-evidence` | Housekeeping and final evidence - PRs #15, #16 (releases to main: #14, #17) |
 
 Workflow: create a feature branch, commit, push, open a PR into `dev`, review, merge. When `dev` is stable, open a PR from `dev` into `main` and merge. The feature branches were stacked (each started from the previous one), so merge the PRs in numeric order. I have not merged anything: merging into `main` is your decision.
 
