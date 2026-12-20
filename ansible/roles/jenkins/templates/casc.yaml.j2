@@ -25,6 +25,13 @@ credentials:
               id: dockerhub
               username: "${DOCKERHUB_USER}"
               password: "${DOCKERHUB_TOKEN}"
+{% if vault_github_token | default('') | length > 0 %}
+          - usernamePassword:
+              scope: GLOBAL
+              id: github-token
+              username: JamalKhan005
+              password: "${GITHUB_TOKEN}"
+{% endif %}
           - string: { scope: GLOBAL, id: sonar-token, secret: "${SONAR_TOKEN}" }
           - string: { scope: GLOBAL, id: app-server-host, secret: "${APP_HOST}" }
           - string: { scope: GLOBAL, id: ci-test-password, secret: "${CI_TEST_PASSWORD}" }
@@ -46,6 +53,9 @@ jobs:
             source {
               github {
                 id('carvault-github')
+{% if vault_github_token | default('') | length > 0 %}
+                credentialsId('github-token')
+{% endif %}
                 repoOwner('JamalKhan005')
                 repository('devops-3tier-project')
                 repositoryUrl('{{ github_repo_url | regex_replace("\\.git$", "") }}')

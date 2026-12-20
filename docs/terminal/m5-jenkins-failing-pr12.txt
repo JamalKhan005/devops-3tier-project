@@ -1,0 +1,27 @@
+# Jenkins multibranch job carvault/PR-12 (deliberately failing demo)
+# Stages (from the pipeline console):
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] { (Checkout)
+[Pipeline] { (Backend unit tests)
+[Pipeline] { (SonarQube analysis + quality gate)
+[Pipeline] { (Build images)
+[Pipeline] { (Trivy scan)
+[Pipeline] { (UI tests (Playwright))
+[Pipeline] { (Push to Docker Hub)
+Stage "Push to Docker Hub" skipped due to earlier failure(s)
+[Pipeline] { (Deploy to app-server)
+Stage "Deploy to app-server" skipped due to earlier failure(s)
+[Pipeline] { (Declarative: Post Actions)
+Finished: FAILURE
+
+# Failing assertion:
+Test Suites: 1 passed, 1 total
+Tests:       15 passed, 15 total
+    Error: [31mTimed out 5000ms waiting for [39m[2mexpect([22m[31mlocator[39m[2m).[22mtoContainText[2m([22m[32mexpected[39m[2m)[22m
+    Expected string: [32m"Wrong password (deliberately broken for demo)"[39m
+    Received string: [31m"Invalid credentials"[39m
+    [2m  - expect.toContainText with timeout 5000ms[22m
+    > 17 |   await expect(page.locator('#login-error')).toContainText('Wrong password (deliberately broken for demo)');
+    test-results/carvault-login-with-wrong-password-shows-an-error/test-failed-1.png
+  1 failed
+  8 passed (24.8s)
