@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="9" failures="0" errors="0" time="0.649">
-  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-20T15:14:46" time="0.601" tests="9">
-    <testcase classname=" GET /health returns ok" name=" GET /health returns ok" time="0.032">
+<testsuites name="jest tests" tests="12" failures="0" errors="0" time="1.57">
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-20T17:22:53" time="1.456" tests="12">
+    <testcase classname=" GET /health returns ok" name=" GET /health returns ok" time="0.041">
     </testcase>
-    <testcase classname=" login succeeds with valid credentials and returns a token" name=" login succeeds with valid credentials and returns a token" time="0.014">
+    <testcase classname=" login succeeds with valid credentials and returns a token" name=" login succeeds with valid credentials and returns a token" time="0.023">
     </testcase>
-    <testcase classname=" login fails with wrong password" name=" login fails with wrong password" time="0.004">
+    <testcase classname=" login fails with wrong password" name=" login fails with wrong password" time="0.005">
     </testcase>
-    <testcase classname=" login requires username and password" name=" login requires username and password" time="0.002">
+    <testcase classname=" login requires username and password" name=" login requires username and password" time="0.003">
     </testcase>
     <testcase classname=" items require a token" name=" items require a token" time="0.003">
     </testcase>
-    <testcase classname=" list items with a valid token" name=" list items with a valid token" time="0.006">
+    <testcase classname=" list items with a valid token" name=" list items with a valid token" time="0.008">
     </testcase>
-    <testcase classname=" create item validates input" name=" create item validates input" time="0.009">
+    <testcase classname=" create item validates input" name=" create item validates input" time="0.01">
     </testcase>
-    <testcase classname=" create item succeeds" name=" create item succeeds" time="0.005">
+    <testcase classname=" create item succeeds" name=" create item succeeds" time="0.006">
     </testcase>
     <testcase classname=" /metrics exposes prometheus counters" name=" /metrics exposes prometheus counters" time="0.007">
+    </testcase>
+    <testcase classname=" register creates a user and returns a token" name=" register creates a user and returns a token" time="0.075">
+    </testcase>
+    <testcase classname=" register rejects short passwords and bad usernames" name=" register rejects short passwords and bad usernames" time="0.004">
+    </testcase>
+    <testcase classname=" register returns 409 for a duplicate username" name=" register returns 409 for a duplicate username" time="0.071">
     </testcase>
   </testsuite>
 </testsuites>

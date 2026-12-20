@@ -67,11 +67,25 @@ function logout() {
   $('login-view').classList.remove('hidden');
 }
 
+let mode = 'login';
+function setMode(m) {
+  mode = m;
+  $('tab-login').classList.toggle('active', m === 'login');
+  $('tab-register').classList.toggle('active', m === 'register');
+  $('login-btn').textContent = m === 'login' ? 'Sign in' : 'Create account';
+  $('login-sub').textContent = m === 'login' ? 'Sign in to manage your showroom' : 'Pick a username and a password (8+ characters)';
+  $('password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('login-error').textContent = '';
+}
+$('tab-login').addEventListener('click', () => setMode('login'));
+$('tab-register').addEventListener('click', () => setMode('register'));
+
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('login-error').textContent = '';
   try {
-    const d = await api('/api/login', { method: 'POST', body: JSON.stringify({ username: $('username').value, password: $('password').value }) });
+    const path = mode === 'login' ? '/api/login' : '/api/register';
+    const d = await api(path, { method: 'POST', body: JSON.stringify({ username: $('username').value, password: $('password').value }) });
     localStorage.setItem('token', d.token);
     localStorage.setItem('user', d.username);
     showApp(d.username);
