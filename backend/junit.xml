@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="15" failures="0" errors="0" time="0.756">
-  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-20T17:31:06" time="0.707" tests="15">
-    <testcase classname=" GET /health returns ok" name=" GET /health returns ok" time="0.025">
+<testsuites name="jest tests" tests="15" failures="0" errors="0" time="0.637">
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-20T17:45:04" time="0.579" tests="15">
+    <testcase classname=" GET /health returns ok" name=" GET /health returns ok" time="0.024">
     </testcase>
     <testcase classname=" login succeeds with valid credentials and returns a token" name=" login succeeds with valid credentials and returns a token" time="0.019">
     </testcase>
@@ -11,19 +11,19 @@
     </testcase>
     <testcase classname=" items require a token" name=" items require a token" time="0.003">
     </testcase>
-    <testcase classname=" list items with a valid token" name=" list items with a valid token" time="0.008">
+    <testcase classname=" list items with a valid token" name=" list items with a valid token" time="0.007">
     </testcase>
-    <testcase classname=" create item validates input" name=" create item validates input" time="0.011">
+    <testcase classname=" create item validates input" name=" create item validates input" time="0.009">
     </testcase>
-    <testcase classname=" create item succeeds" name=" create item succeeds" time="0.007">
+    <testcase classname=" create item succeeds" name=" create item succeeds" time="0.005">
     </testcase>
-    <testcase classname=" /metrics exposes prometheus counters" name=" /metrics exposes prometheus counters" time="0.007">
+    <testcase classname=" /metrics exposes prometheus counters" name=" /metrics exposes prometheus counters" time="0.006">
     </testcase>
-    <testcase classname=" register creates a user and returns a token" name=" register creates a user and returns a token" time="0.072">
+    <testcase classname=" register creates a user and returns a token" name=" register creates a user and returns a token" time="0.073">
     </testcase>
     <testcase classname=" register rejects short passwords and bad usernames" name=" register rejects short passwords and bad usernames" time="0.003">
     </testcase>
-    <testcase classname=" register returns 409 for a duplicate username" name=" register returns 409 for a duplicate username" time="0.07">
+    <testcase classname=" register returns 409 for a duplicate username" name=" register returns 409 for a duplicate username" time="0.071">
     </testcase>
     <testcase classname=" update a car" name=" update a car" time="0.005">
     </testcase>
