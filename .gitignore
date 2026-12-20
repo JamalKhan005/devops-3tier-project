@@ -20,3 +20,7 @@ docs/screenshots/*.txt.tmp
 tfplan
 tests/playwright/results/
 ~$*
+
+# test output
+backend/coverage/
+backend/junit.xml
