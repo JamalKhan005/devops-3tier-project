@@ -8,6 +8,8 @@ COPY src ./src
 # ---- runtime stage: small, non-root ----
 FROM node:22-alpine3.21
 ENV NODE_ENV=production
+# Patch OS packages and drop npm/yarn (not needed at runtime; removes their bundled CVEs)
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn*
 WORKDIR /app
 COPY --from=build --chown=node:node /app /app
 USER node

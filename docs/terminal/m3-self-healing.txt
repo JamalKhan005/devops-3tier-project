@@ -1,0 +1,23 @@
+$ kubectl -n carvault get pods -l app=backend
+NAME                       READY   STATUS        RESTARTS       AGE
+backend-6ff8994755-6vsl6   1/1     Running       0              41s
+backend-6ff8994755-jqmdc   1/1     Running       0              34s
+backend-6ff8994755-pf44w   1/1     Terminating   0              20s
+backend-6ff8994755-wvzxh   1/1     Terminating   0              20s
+backend-8484f5fc75-wzfgd   1/1     Terminating   1 (111s ago)   2m53s
+$ kubectl -n carvault delete pod/backend-6ff8994755-6vsl6
+pod "backend-6ff8994755-6vsl6" deleted from carvault namespace
+$ kubectl -n carvault get pods -l app=backend   # new pod already starting
+NAME                       READY   STATUS        RESTARTS   AGE
+backend-6ff8994755-6vsl6   1/1     Terminating   0          45s
+backend-6ff8994755-jqmdc   1/1     Running       0          38s
+backend-6ff8994755-pf44w   1/1     Terminating   0          24s
+backend-6ff8994755-rdw6n   0/1     Running       0          3s
+backend-6ff8994755-wvzxh   1/1     Terminating   0          24s
+$ kubectl -n carvault get pods -l app=backend   # healed
+NAME                       READY   STATUS        RESTARTS   AGE
+backend-6ff8994755-6vsl6   1/1     Terminating   0          60s
+backend-6ff8994755-jqmdc   1/1     Running       0          53s
+backend-6ff8994755-pf44w   1/1     Terminating   0          39s
+backend-6ff8994755-rdw6n   1/1     Running       0          18s
+backend-6ff8994755-wvzxh   1/1     Terminating   0          39s
