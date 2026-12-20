@@ -8,7 +8,7 @@ Generated: {{DATE}}
 
 A 3-tier web app called CarVault (a car inventory: nginx + HTML/CSS/JS frontend, Node.js/Express backend, MySQL database) with a complete DevOps toolchain around it:
 
-- Git and GitHub: branches main, dev and feature/*, 15 pull requests, protected flow feature -> dev -> main.
+- Git and GitHub: branches main, dev and feature/*, 17 pull requests, protected flow feature -> dev -> main (main only accepts pull requests).
 - Docker, docker-compose and Docker Hub: multi-stage non-root images, versioned tags, pushed by the pipelines.
 - Kubernetes (Minikube): namespace, deployments, services, PVC, HPA, scaling and self-healing demonstrated.
 - Terraform: VPC, subnet, security groups, key pair and 3 EC2 servers. Ansible: configures every server (no manual setup).
@@ -16,6 +16,8 @@ A 3-tier web app called CarVault (a car inventory: nginx + HTML/CSS/JS frontend,
 - Playwright (9 tests) and Selenium (2 tests), Jest (15 unit tests).
 - Prometheus, Grafana (dashboard as code) and an alert, running on their own server, independent of Jenkins.
 - SonarQube (quality gate) and Trivy (image scanning).
+
+![Architecture](architecture.png)
 
 ## 2. Logins for every tool
 

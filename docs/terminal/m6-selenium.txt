@@ -1,9 +1,11 @@
-$ pytest -q  (Selenium)
-cachedir: .pytest_cache
+$ pytest -v   # Selenium (remote Chrome 131), run against the current v1.2.0 stack
+[notice] To update, run: pip install --upgrade pip
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /usr/local/bin/python3.12
 rootdir: /t
 collecting ... collected 2 items
 
 test_carvault.py::test_login PASSED                                      [ 50%]
 test_carvault.py::test_add_item PASSED                                   [100%]
 
-============================== 2 passed in 4.91s ===============================
+============================== 2 passed in 8.29s ===============================
