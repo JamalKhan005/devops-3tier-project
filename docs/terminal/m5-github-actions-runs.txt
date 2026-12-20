@@ -1,0 +1,11 @@
+$ gh run list --limit 10   # GitHub Actions
+in_progress		Merge pull request #14 from JamalKhan005/dev	CI	main	push	50665635646	1m12s	2026-12-20T18:50:49Z
+completed	success	Release: multibranch Jenkins, failing-run evidence, progress	CI	dev	pull_request	50665352068	2m22s	2026-12-20T18
+completed	success	Merge pull request #15 from JamalKhan005/feature/untrack-build-artifacts	CI	dev	push	50665346957	2m18s	2026-12-2
+completed	success	Untrack generated test output	CI	feature/untrack-build-artifacts	pull_request	50665338926	2m33s	2026-12-20T18:47
+completed	success	Untrack generated test output (coverage, junit.xml) and ignore it	CI	feature/untrack-build-artifacts	push	506653
+completed	success	Release: multibranch Jenkins, failing-run evidence, progress	CI	dev	pull_request	50665312152	2m17s	2026-12-20T18
+completed	success	Merge pull request #13 from JamalKhan005/feature/multibranch-ci	CI	dev	push	50664814102	2m13s	2026-12-20T18:42:5
+completed	success	Jenkins: PR-* jobs, GitHub token credential, failing-run evidence	CI	feature/multibranch-ci	pull_request	5066479
+completed	success	Evidence: Jenkins failing run (PR-12) console excerpt	CI	feature/multibranch-ci	push	50664787314	2m33s	2026-12-2
+completed	success	Progress: multibranch + failing demo status	CI	feature/multibranch-ci	push	50662291957	2m36s	2026-12-20T18:19:34

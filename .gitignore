@@ -24,3 +24,5 @@ tests/playwright/results/
 # test output
 backend/coverage/
 backend/junit.xml
+docs/*PRIVATE*
+docs/.private-*

@@ -1,0 +1,16 @@
+$ terraform output
+app_server_ip = "51.20.189.127"
+ci_server_ip = "16.170.217.103"
+monitoring_server_ip = "51.20.103.221"
+ssh_commands = {
+  "app-server" = "ssh -i ~/.ssh/devops-key ubuntu@51.20.189.127"
+  "ci-server" = "ssh -i ~/.ssh/devops-key ubuntu@16.170.217.103"
+  "monitoring-server" = "ssh -i ~/.ssh/devops-key ubuntu@51.20.103.221"
+}
+urls = {
+  "app" = "http://51.20.189.127"
+  "grafana" = "http://51.20.103.221:3000"
+  "jenkins" = "http://16.170.217.103:8080"
+  "prometheus" = "http://51.20.103.221:9090"
+  "sonarqube" = "http://16.170.217.103:9000"
+}

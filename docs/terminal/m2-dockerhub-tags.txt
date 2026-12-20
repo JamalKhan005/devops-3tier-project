@@ -1,0 +1,19 @@
+$ curl -s https://hub.docker.com/v2/repositories/jk0005/carvault-backend/tags | (name, size, last pushed)
+== jk0005/carvault-backend ==
+  latest           62.6 MB  pushed 2026-12-20T17:55:39
+  3-e3c8fcb        62.6 MB  pushed 2026-12-20T17:55:36
+  gha-31           62.6 MB  pushed 2026-12-20T17:55:01
+  gha-26           62.6 MB  pushed 2026-12-20T17:43:40
+  1.2.0            62.6 MB  pushed 2026-12-20T17:33:04
+  1.1.0            62.6 MB  pushed 2026-12-20T17:24:07
+  1.0.0            62.6 MB  pushed 2026-12-20T15:58:04
+  public repo, pulls: 268 | visibility: public
+== jk0005/carvault-frontend ==
+  latest           27.8 MB  pushed 2026-12-20T17:55:45
+  3-e3c8fcb        27.8 MB  pushed 2026-12-20T17:55:43
+  gha-31           27.8 MB  pushed 2026-12-20T17:55:07
+  gha-26           27.8 MB  pushed 2026-12-20T17:43:46
+  1.2.0            27.8 MB  pushed 2026-12-20T17:33:15
+  1.1.0            27.8 MB  pushed 2026-12-20T17:24:18
+  1.0.0            27.8 MB  pushed 2026-12-20T15:58:24
+  public repo, pulls: 262 | visibility: public
