@@ -1,0 +1,14 @@
+$ kubectl -n carvault get pods,svc
+NAME                            READY   STATUS        RESTARTS      AGE
+pod/backend-6ff8994755-6vsl6    1/1     Running       0             21s
+pod/backend-6ff8994755-jqmdc    1/1     Running       0             14s
+pod/backend-8484f5fc75-2slqx    1/1     Terminating   1 (91s ago)   2m33s
+pod/backend-8484f5fc75-wzfgd    1/1     Terminating   1 (91s ago)   2m33s
+pod/db-655d8c86c6-62v47         1/1     Running       0             2m33s
+pod/frontend-5655ff54cf-m5wjt   1/1     Running       0             19s
+pod/frontend-5655ff54cf-rvkcc   1/1     Running       0             21s
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.98.77.29    <none>        3000/TCP       2m33s
+service/db         ClusterIP   10.107.8.103   <none>        3306/TCP       2m33s
+service/frontend   NodePort    10.99.11.183   <none>        80:30080/TCP   2m33s
