@@ -5,6 +5,10 @@ cd "$(dirname "$0")/.."
 REPO=JamalKhan005/devops-3tier-project
 CI_IP=$(cd terraform && terraform output -raw ci_server_ip)
 URL="http://$CI_IP:8080/github-webhook/"
+# remove stale Jenkins hooks that point at an old IP (the public IP changes after a stop/start)
+for ID in $(gh api repos/$REPO/hooks --jq ".[] | select(.config.url | test(\":8080/github-webhook/\")) | select(.config.url != \"$URL\") | .id"); do
+  gh api -X DELETE repos/$REPO/hooks/$ID && echo "deleted stale webhook $ID"
+done
 if gh api repos/$REPO/hooks --jq '.[].config.url' | grep -qx "$URL"; then echo "webhook exists"; else
   gh api repos/$REPO/hooks -f name=web -F active=true -f "config[url]=$URL" -f "config[content_type]=json" -f 'events[]=push' -f 'events[]=pull_request' --jq '"created webhook id \(.id)"'
 fi

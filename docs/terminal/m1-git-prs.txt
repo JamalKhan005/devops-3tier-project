@@ -1,13 +1,30 @@
-$ gh pr list
-4	Kubernetes manifests, README, healthcheck + base image CVE fixes	feature/k8s	OPEN	2026-12-20T15:59:40Z
-3	CI/CD pipelines and UI tests	feature/cicd-tests	OPEN	2026-12-20T15:59:38Z
-2	Terraform infra + Ansible roles + monitoring as code	feature/infra	OPEN	2026-12-20T15:59:35Z
-1	Add CarVault 3-tier app (backend, frontend, DB, compose)	feature/app	OPEN	2026-12-20T15:15:04Z
-
 $ git branch -r
   origin/dev
   origin/feature/app
   origin/feature/cicd-tests
+  origin/feature/crud
+  origin/feature/evidence-and-fixes
   origin/feature/infra
   origin/feature/k8s
+  origin/feature/multibranch-ci
+  origin/feature/registration
+  origin/feature/sonar-gate-fixes
+  origin/feature/untrack-build-artifacts
   origin/main
+
+$ gh pr list --state all --limit 20
+15	Untrack generated test output	feature/untrack-build-artifacts	MERGED	2026-12-20T18:47:51Z
+14	Release: multibranch Jenkins, failing-run evidence, progress	dev	MERGED	2026-12-20T18:47:35Z
+13	Jenkins: PR-* jobs, GitHub token credential, failing-run evidence	feature/multibranch-ci	MERGED	2026-12-20T
+12	DEMO: failing pipeline (do not merge)	demo/failing-test	CLOSED	2026-12-20T18:11:23Z
+11	Jenkins Multibranch pipeline for automatic builds	feature/multibranch-ci	MERGED	2026-12-20T18:10:23Z
+10	Release: SonarQube gate fixes (dev -> main)	dev	MERGED	2026-12-20T17:48:50Z
+9	Fix SonarQube quality gate failures	feature/sonar-gate-fixes	MERGED	2026-12-20T17:48:41Z
+8	Release: CarVault full DevOps stack (dev -> main)	dev	MERGED	2026-12-20T17:41:26Z
+7	Full CRUD for cars + fix add-car form layout	feature/crud	MERGED	2026-12-20T17:35:04Z
+6	Add user sign-up (register endpoint + Create account tab)	feature/registration	MERGED	2026-12-20T17:26:14Z
+5	Ansible fixes, dashboard fixes, evidence screenshots and Word report	feature/evidence-and-fixes	MERGED	2026-
+4	Kubernetes manifests, README, healthcheck + base image CVE fixes	feature/k8s	MERGED	2026-12-20T15:59:40Z
+3	CI/CD pipelines and UI tests	feature/cicd-tests	MERGED	2026-12-20T15:59:38Z
+2	Terraform infra + Ansible roles + monitoring as code	feature/infra	MERGED	2026-12-20T15:59:35Z
+1	Add CarVault 3-tier app (backend, frontend, DB, compose)	feature/app	MERGED	2026-12-20T15:15:04Z

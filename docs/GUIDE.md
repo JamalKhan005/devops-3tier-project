@@ -84,7 +84,15 @@ Backend endpoints: `POST /api/register`, `POST /api/login`, `GET /api/items`, `P
 
 ## 5. Shutting everything down (end of the day)
 
-Do these in order. Stopping AWS is the important one because it costs credits.
+**Option A - stop, keep everything for tomorrow (recommended before a demonstration):**
+```bash
+cd ~/devops-3tier-project && scripts/aws-stop.sh
+```
+It runs `docker compose down`, `minikube stop` and stops the 3 EC2 instances (their disks, and therefore Jenkins history, SonarQube analyses, Grafana data and the app database, are kept; you pay only for the disks). Public IPs change on the next start, see section 6.
+
+**Option B - delete AWS completely (when you are finished with the project):** the manual steps below.
+
+Manual steps for option B, in order. Stopping AWS is the important one because it costs credits.
 
 1. Local app: `cd ~/devops-3tier-project && docker compose down` (add `-v` only if you want to delete the local database).
 2. Minikube: `minikube stop` (cluster and pods return on `minikube start`; `minikube delete` removes it completely).
@@ -105,7 +113,14 @@ minikube service frontend -n carvault --url
 ```
 If the Minikube cluster was deleted: follow README section 3 (load images with `minikube image load` or let it pull from Docker Hub, create the secret from `.env`, apply the manifests).
 
-### 6b. AWS (full rebuild from zero)
+### 6a2. AWS after Option A (stopped servers) - the normal morning-of-the-demo case
+```bash
+cd ~/devops-3tier-project && scripts/aws-start.sh     # about 10-15 minutes
+docker compose up -d && minikube start               # local parts
+```
+It starts the instances, runs `terraform apply` (new IPs; read the plan and type yes), re-runs Ansible on the ci-server (Jenkins' own URL), replaces the GitHub webhook so pushes keep triggering Jenkins, rewrites `docs/ACCESS.md` and prints health checks. If your own public IP changed, edit `my_ip_cidr` in `terraform/terraform.tfvars` first (the script reminds you).
+
+### 6b. AWS (full rebuild from zero, only after Option B)
 ```bash
 cd ~/devops-3tier-project/terraform
 terraform init
@@ -190,15 +205,17 @@ Secrets used (repo Settings > Secrets and variables > Actions): `DOCKERHUB_USERN
 
 ## 10. Jenkins, SonarQube, Trivy: the other pipeline
 
-Jenkins (on ci-server) watches the repository through a GitHub webhook (`http://<ci-ip>:8080/github-webhook/`) and also polls every 5 minutes as a fallback. Its `Jenkinsfile` stages: Checkout, backend unit tests, SonarQube analysis with quality gate, build images, Trivy scan (fails on CRITICAL), Playwright tests, push to Docker Hub (main only), deploy to app-server over SSH (main only). Credentials (Docker Hub, Sonar token, SSH deploy key) live in Jenkins Credentials, created by Ansible, never in Git.
+Jenkins (on ci-server) runs a **Multibranch Pipeline** named `carvault`. A GitHub webhook (`http://<ci-ip>:8080/github-webhook/`, events push and pull_request) tells Jenkins when something changed; Jenkins then discovers branches (`main`, `dev`, `demo/*`) and pull requests (`PR-*`) from the repository and builds each one that changed, with no button pressed. A folder scan every 30 minutes is the fallback if a webhook is missed. The `Jenkinsfile` stages: Checkout, backend unit tests, SonarQube analysis with quality gate, build images, Trivy scan (fails on CRITICAL), Playwright tests, push to Docker Hub (main only), deploy to app-server over SSH (main only). Credentials (Docker Hub, Sonar token, SSH deploy key, GitHub token) live in Jenkins Credentials, created by Ansible from the encrypted vault, never in Git.
 
-Right now the Jenkins job tracks branch `feature/k8s` because `main` has no Jenkinsfile yet. After you merge to `main`, run `cd ansible && ansible-playbook site.yml --limit ci` so it tracks `main` (the default).
+Why a GitHub token: without one, Jenkins calls the GitHub API anonymously (60 requests per hour), which stalls branch scanning. Create a token with no scopes at https://github.com/settings/tokens/new, run `scripts/set-github-token.sh` (hidden input) and then `cd ansible && ansible-playbook site.yml --limit ci`.
+
+Proof that it is automatic: `docs/terminal/m5-jenkins-auto-trigger.txt` lists the cause of each build ("Push event to branch dev", "Push event to branch main").
 
 GitHub Actions and Jenkins do the same job in two tools, which the project brief requires. Prometheus and Grafana are separate: they only watch the running app and keep working if Jenkins is stopped.
 
 ## 11. Proving the pipeline stops on failure
 
-- Failing test: change an expected string in `tests/playwright/carvault.spec.js`, push. The Playwright stage turns red and push/deploy never run. Revert to go green.
+- Failing test: change an expected string in `tests/playwright/carvault.spec.js` on a `demo/...` branch and open a pull request. Jenkins and GitHub Actions both start by themselves and the Playwright stage turns red; push and deploy are skipped (this was done with PR #12, evidence in `docs/terminal/m5-jenkins-failing-pr12.txt`). Close the pull request without merging.
 - Vulnerability gate: Trivy uses `--exit-code 1 --severity CRITICAL`, so any CRITICAL finding fails the build (this actually happened on the first scan and was fixed by patching the Dockerfiles).
 - Quality gate: if SonarQube's gate fails, the scanner exits non-zero and the pipeline stops.
 
