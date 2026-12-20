@@ -1,3 +1,3 @@
 jenkins_job_branch: main
 jenkins_plugin_manager_version: "2.13.2"
-jenkins_branch_filter: "main dev demo/*"
+jenkins_branch_filter: "main dev demo/* PR-*"

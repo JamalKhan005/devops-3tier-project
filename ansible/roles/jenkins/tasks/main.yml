@@ -46,6 +46,7 @@
       JENKINS_ADMIN_PASSWORD={{ vault_jenkins_admin_password }}
       DOCKERHUB_USER={{ dockerhub_user }}
       DOCKERHUB_TOKEN={{ vault_dockerhub_token }}
+      GITHUB_TOKEN={{ vault_github_token | default('') }}
       SONAR_TOKEN={{ sonar_jenkins_token }}
       APP_HOST={{ hostvars[groups['app'][0]].private_ip }}
       CI_TEST_PASSWORD={{ vault_ci_test_password | default('Ci-Test-123') }}
