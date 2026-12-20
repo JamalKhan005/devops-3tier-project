@@ -16,6 +16,8 @@
 - GitHub webhook -> Jenkins created; Actions secrets DOCKERHUB_USERNAME/TOKEN set.
 - docs/ACCESS.md (git-ignored) and docs/CarVault-DevOps-Report.docx generated (scripts/make_report.py).
 
+## Added: sign-up (v1.1.0 live on EC2, PR #6)
+
 ## Waiting on you
 1. Review + merge PRs #1-#4 (and the new evidence PR) into dev, then dev -> main on GitHub.
 2. After main has the Jenkinsfile: `cd ansible && ansible-playbook site.yml --limit ci` (job tracks main) then push to main -> full pipeline incl. push + deploy. GitHub Actions also runs.
