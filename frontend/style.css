@@ -25,7 +25,7 @@ body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); co
 .logo b { background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 label { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); }
-input, select { background: rgba(0,0,0,.35); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 12px 14px; font-size: 1rem; outline: none; transition: border-color .2s, box-shadow .2s; }
+input, select { width: 100%; min-width: 0; background: rgba(0,0,0,.35); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 12px 14px; font-size: 1rem; outline: none; transition: border-color .2s, box-shadow .2s; }
 input:focus, select:focus { border-color: var(--a2); box-shadow: 0 0 0 3px rgba(0,212,255,.2); }
 select option { background: #151933; }
 
@@ -50,7 +50,6 @@ select option { background: #151933; }
 .card h2 { margin-bottom: 14px; }
 #item-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 #item-form label, .row label { min-width: 0; }
-input, select { width: 100%; min-width: 0; }
 #item-form .btn { width: 100%; }
 .form-actions { display: grid; gap: 8px; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
