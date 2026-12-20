@@ -40,3 +40,14 @@ test('search filters the list', async ({ page }) => {
   await page.fill('#search', 'porsche');
   await expect(page.locator('#item-list .item')).toHaveCount(1);
 });
+
+test('a new user can register and is logged in', async ({ page }) => {
+  const user = 'student' + Date.now();
+  await page.goto('/');
+  await page.click('#tab-register');
+  await page.fill('#username', user);
+  await page.fill('#password', 'Sup3r-secret-pw');
+  await page.click('#login-btn');
+  await expect(page.locator('#app-view')).toBeVisible();
+  await expect(page.locator('#whoami')).toContainText(user);
+});

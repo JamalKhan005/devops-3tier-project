@@ -81,6 +81,27 @@ function createApp(pool, config = {}) {
     }
   });
 
+  // Self-service sign-up. Validates input, stores a bcrypt hash, returns a token so the user is logged in straight away.
+  app.post('/api/register', async (req, res) => {
+    const { username, password } = req.body || {};
+    if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
+    if (!/^[A-Za-z0-9_.-]{3,30}$/.test(username)) {
+      return res.status(400).json({ error: 'Username must be 3-30 letters, numbers, . _ -' });
+    }
+    if (String(password).length < 8 || String(password).length > 72) {
+      return res.status(400).json({ error: 'Password must be 8-72 characters' });
+    }
+    try {
+      const hash = await bcrypt.hash(String(password), 10);
+      const [result] = await pool.query('INSERT INTO users (username, password_hash) VALUES (?, ?)', [username, hash]);
+      const token = jwt.sign({ id: result.insertId, username }, jwtSecret, { expiresIn: '8h' });
+      res.status(201).json({ token, username });
+    } catch (e) {
+      if (e && e.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Username already taken' });
+      res.status(500).json({ error: 'Server error' });
+    }
+  });
+
   app.get('/api/items', auth, async (req, res) => {
     try {
       const [rows] = await pool.query('SELECT id, name, brand, year, price, status, created_at FROM items ORDER BY id DESC');

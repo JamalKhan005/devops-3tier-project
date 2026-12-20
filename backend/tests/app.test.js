@@ -12,6 +12,10 @@ const pool = {
     }
     if (sql.includes('FROM items')) return [[{ id: 1, name: '911', brand: 'Porsche', year: 2022, price: 100, status: 'available' }]];
     if (sql.startsWith('INSERT INTO items')) return [{ insertId: 7 }];
+    if (sql.startsWith('INSERT INTO users')) {
+      if (params[0] === 'taken') { const e = new Error('dup'); e.code = 'ER_DUP_ENTRY'; throw e; }
+      return [{ insertId: 9 }];
+    }
     return [[]];
   }),
 };
@@ -75,4 +79,20 @@ test('/metrics exposes prometheus counters', async () => {
   const res = await request(app).get('/metrics');
   expect(res.text).toContain('http_requests_total');
   expect(res.text).toContain('http_request_duration_seconds');
+});
+
+test('register creates a user and returns a token', async () => {
+  const res = await request(app).post('/api/register').send({ username: 'newuser', password: 'longenough1' });
+  expect(res.status).toBe(201);
+  expect(res.body.token).toBeDefined();
+});
+
+test('register rejects short passwords and bad usernames', async () => {
+  expect((await request(app).post('/api/register').send({ username: 'newuser', password: 'short' })).status).toBe(400);
+  expect((await request(app).post('/api/register').send({ username: 'a b', password: 'longenough1' })).status).toBe(400);
+});
+
+test('register returns 409 for a duplicate username', async () => {
+  const res = await request(app).post('/api/register').send({ username: 'taken', password: 'longenough1' });
+  expect(res.status).toBe(409);
 });

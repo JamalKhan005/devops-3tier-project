@@ -13,7 +13,11 @@
   <main id="login-view" class="center">
     <form id="login-form" class="glass card login-card">
       <div class="logo">🏎️ <span>Car<b>Vault</b></span></div>
-      <p class="muted">Sign in to manage your showroom</p>
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-login" class="tab active">Sign in</button>
+        <button type="button" id="tab-register" class="tab">Create account</button>
+      </div>
+      <p id="login-sub" class="muted">Sign in to manage your showroom</p>
       <label>Username<input id="username" name="username" autocomplete="username" required /></label>
       <label>Password<input id="password" name="password" type="password" autocomplete="current-password" required /></label>
       <p id="login-error" class="error" role="alert"></p>

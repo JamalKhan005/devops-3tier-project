@@ -33,6 +33,9 @@ select option { background: #151933; }
 .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,92,255,.5); }
 .btn:active { transform: scale(.97); }
 .btn.ghost { background: transparent; border: 1px solid var(--border); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(0,0,0,.35); border-radius: 12px; padding: 4px; }
+.tab { border: 0; background: transparent; color: var(--muted); padding: 9px; border-radius: 9px; cursor: pointer; font-weight: 600; transition: all .2s; }
+.tab.active { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; }
 .error { color: var(--bad); min-height: 1.2em; font-size: .9rem; }
 
 .topbar { margin: 18px auto; width: min(1100px, 94%); padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; animation: rise .5s; }
