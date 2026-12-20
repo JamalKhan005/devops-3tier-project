@@ -1,0 +1,40 @@
+- name: Update apt cache and upgrade packages
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+    cache_valid_time: 3600
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: [curl, wget, git, vim, htop, unzip, jq, ca-certificates, gnupg, python3-pip, python3-docker]
+    state: present
+
+- name: Create swap file
+  ansible.builtin.command: fallocate -l {{ swap_size_mb }}M /swapfile
+  args: { creates: /swapfile }
+  register: swap_created
+
+- name: Set swap file permissions
+  ansible.builtin.file: { path: /swapfile, mode: "0600" }
+
+- name: Format swap
+  ansible.builtin.command: mkswap /swapfile
+  when: swap_created.changed
+
+- name: Enable swap
+  ansible.builtin.command: swapon /swapfile
+  when: swap_created.changed
+
+- name: Persist swap in fstab
+  ansible.posix.mount: { path: none, src: /swapfile, fstype: swap, opts: sw, state: present }
+
+- name: Kernel settings (SonarQube/Elasticsearch needs vm.max_map_count)
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_set: true
+    state: present
+  loop:
+    - { key: vm.max_map_count, value: "262144" }
+    - { key: fs.file-max, value: "65536" }
+    - { key: vm.swappiness, value: "10" }

@@ -1,0 +1,38 @@
+# Full environment from zero. Order matters:
+#  1 base setup on every host, 2 Jenkins deploy key, 3 app, 4 monitoring, 5 CI tooling.
+- name: Base setup (all servers)
+  hosts: all
+  become: true
+  roles:
+    - common
+    - docker
+    - node_exporter
+
+- name: Generate Jenkins deploy key (ci-server)
+  hosts: ci
+  become: true
+  tasks:
+    - name: Create deploy key for the jenkins user
+      ansible.builtin.include_role:
+        name: jenkins
+        tasks_from: deploy_key.yml
+
+- name: Application (app-server)
+  hosts: app
+  become: true
+  roles:
+    - app_deploy
+
+- name: Monitoring (monitoring-server)
+  hosts: monitoring
+  become: true
+  roles:
+    - monitoring
+
+- name: CI/CD and security tooling (ci-server)
+  hosts: ci
+  become: true
+  roles:
+    - trivy
+    - sonarqube
+    - jenkins

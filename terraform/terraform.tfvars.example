@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars (git-ignored). Find your IP: curl -s https://checkip.amazonaws.com
+my_ip_cidr = "203.0.113.10/32"

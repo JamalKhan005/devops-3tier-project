@@ -1,0 +1,28 @@
+groups:
+  - name: carvault
+    rules:
+      - alert: AppDown
+        expr: up{job="carvault-backend"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "CarVault backend is down"
+          description: "Prometheus cannot scrape the backend for more than 1 minute."
+      - alert: HighCPU
+        expr: 100 - (avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "CPU above 80% on {{ $labels.host }}"
+      - alert: HighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Memory above 90% on {{ $labels.host }}"
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[2m])) > 0.5
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "Backend is returning 5xx errors"

@@ -1,0 +1,18 @@
+- name: Install node exporter (host CPU/memory metrics on :9100)
+  ansible.builtin.apt: { name: prometheus-node-exporter, state: present }
+
+- name: Enable node exporter
+  ansible.builtin.service: { name: prometheus-node-exporter, state: started, enabled: true }
+
+- name: Run cAdvisor (container metrics on :8082)
+  community.docker.docker_container:
+    name: cadvisor
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    restart_policy: unless-stopped
+    published_ports: ["8082:8080"]
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    privileged: true

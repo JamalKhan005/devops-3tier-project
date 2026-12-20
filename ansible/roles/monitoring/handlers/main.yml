@@ -1,0 +1,3 @@
+- name: reload prometheus
+  ansible.builtin.uri: { url: http://localhost:9090/-/reload, method: POST, status_code: [200, 503] }
+  failed_when: false
