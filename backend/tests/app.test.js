@@ -7,6 +7,9 @@ const hash = bcrypt.hashSync('secret123', 4);
 const pool = {
   query: jest.fn(async (sql, params) => {
     if (sql.startsWith('SELECT 1')) return [[{ 1: 1 }]];
+    if (sql.startsWith('UPDATE items') || sql.startsWith('DELETE FROM items')) {
+      return [{ affectedRows: params[params.length - 1] === 999 ? 0 : 1 }];
+    }
     if (sql.includes('FROM users')) {
       return [params[0] === 'admin' ? [{ id: 1, username: 'admin', password_hash: hash }] : []];
     }
@@ -95,4 +98,26 @@ test('register rejects short passwords and bad usernames', async () => {
 test('register returns 409 for a duplicate username', async () => {
   const res = await request(app).post('/api/register').send({ username: 'taken', password: 'longenough1' });
   expect(res.status).toBe(409);
+});
+
+const body = { name: 'M3', brand: 'BMW', year: 2022, price: 70000, status: 'sold' };
+
+test('update a car', async () => {
+  const res = await request(app).put('/api/items/3').set('Authorization', `Bearer ${await token()}`).send(body);
+  expect(res.status).toBe(200);
+  expect(res.body.status).toBe('sold');
+});
+
+test('update validates input and returns 404 for unknown id', async () => {
+  const t = await token();
+  expect((await request(app).put('/api/items/3').set('Authorization', `Bearer ${t}`).send({ name: 'x' })).status).toBe(400);
+  expect((await request(app).put('/api/items/abc').set('Authorization', `Bearer ${t}`).send(body)).status).toBe(400);
+  expect((await request(app).put('/api/items/999').set('Authorization', `Bearer ${t}`).send(body)).status).toBe(404);
+});
+
+test('delete a car, 404 when missing, 401 without token', async () => {
+  const t = await token();
+  expect((await request(app).delete('/api/items/3').set('Authorization', `Bearer ${t}`)).status).toBe(204);
+  expect((await request(app).delete('/api/items/999').set('Authorization', `Bearer ${t}`)).status).toBe(404);
+  expect((await request(app).delete('/api/items/3')).status).toBe(401);
 });

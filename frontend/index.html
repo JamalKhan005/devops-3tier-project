@@ -40,7 +40,7 @@
 
     <section class="layout">
       <form id="item-form" class="glass card">
-        <h2>Add a car</h2>
+        <h2 id="form-title">Add a car</h2>
         <label>Model<input id="item-name" name="name" placeholder="e.g. 911 Carrera" required /></label>
         <label>Brand<input id="item-brand" name="brand" placeholder="e.g. Porsche" required /></label>
         <div class="row">
@@ -55,7 +55,10 @@
           </select>
         </label>
         <p id="item-error" class="error" role="alert"></p>
-        <button id="add-btn" class="btn" type="submit">Add to inventory</button>
+        <div class="form-actions">
+          <button id="add-btn" class="btn" type="submit">Add to inventory</button>
+          <button id="cancel-btn" class="btn secondary hidden" type="button">Cancel edit</button>
+        </div>
       </form>
 
       <div class="glass card">
