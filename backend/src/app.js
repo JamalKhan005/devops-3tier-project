@@ -111,20 +111,55 @@ function createApp(pool, config = {}) {
     }
   });
 
-  app.post('/api/items', auth, async (req, res) => {
-    const { name, brand, year, price, status } = req.body || {};
-    if (!name || !brand) return res.status(400).json({ error: 'Name and brand required' });
+  // Shared validation for create and update. Returns { error } or { values }.
+  function parseItem(body) {
+    const { name, brand, year, price, status } = body || {};
+    if (!name || !brand) return { error: 'Name and brand required' };
     const y = Number(year);
     const p = Number(price);
-    if (!Number.isInteger(y) || y < 1886 || y > 2100) return res.status(400).json({ error: 'Invalid year' });
-    if (!Number.isFinite(p) || p < 0) return res.status(400).json({ error: 'Invalid price' });
+    if (!Number.isInteger(y) || y < 1886 || y > 2100) return { error: 'Invalid year' };
+    if (!Number.isFinite(p) || p < 0) return { error: 'Invalid price' };
     const st = ['available', 'reserved', 'sold'].includes(status) ? status : 'available';
+    return { values: [String(name).slice(0, 100), String(brand).slice(0, 60), y, p, st] };
+  }
+
+  const itemJson = (id, v) => ({ id, name: v[0], brand: v[1], year: v[2], price: v[3], status: v[4] });
+
+  // CREATE
+  app.post('/api/items', auth, async (req, res) => {
+    const { error, values } = parseItem(req.body);
+    if (error) return res.status(400).json({ error });
     try {
-      const [result] = await pool.query(
-        'INSERT INTO items (name, brand, year, price, status) VALUES (?, ?, ?, ?, ?)',
-        [String(name).slice(0, 100), String(brand).slice(0, 60), y, p, st]
-      );
-      res.status(201).json({ id: result.insertId, name, brand, year: y, price: p, status: st });
+      const [result] = await pool.query('INSERT INTO items (name, brand, year, price, status) VALUES (?, ?, ?, ?, ?)', values);
+      res.status(201).json(itemJson(result.insertId, values));
+    } catch (e) {
+      res.status(500).json({ error: 'Server error' });
+    }
+  });
+
+  // UPDATE (edit all fields, also used to change only the status)
+  app.put('/api/items/:id', auth, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid id' });
+    const { error, values } = parseItem(req.body);
+    if (error) return res.status(400).json({ error });
+    try {
+      const [result] = await pool.query('UPDATE items SET name = ?, brand = ?, year = ?, price = ?, status = ? WHERE id = ?', [...values, id]);
+      if (!result.affectedRows) return res.status(404).json({ error: 'Car not found' });
+      res.json(itemJson(id, values));
+    } catch (e) {
+      res.status(500).json({ error: 'Server error' });
+    }
+  });
+
+  // DELETE
+  app.delete('/api/items/:id', auth, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid id' });
+    try {
+      const [result] = await pool.query('DELETE FROM items WHERE id = ?', [id]);
+      if (!result.affectedRows) return res.status(404).json({ error: 'Car not found' });
+      res.status(204).end();
     } catch (e) {
       res.status(500).json({ error: 'Server error' });
     }

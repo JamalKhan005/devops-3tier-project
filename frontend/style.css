@@ -48,8 +48,12 @@ select option { background: #151933; }
 
 .layout { width: min(1100px, 94%); margin: 0 auto 40px; display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
 .card h2 { margin-bottom: 14px; }
-#item-form { display: grid; gap: 12px; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#item-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#item-form label, .row label { min-width: 0; }
+input, select { width: 100%; min-width: 0; }
+#item-form .btn { width: 100%; }
+.form-actions { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
 .list-head input { padding: 8px 12px; width: 180px; }
 
@@ -68,3 +72,15 @@ select option { background: #151933; }
 .toast.show { transform: translate(-50%, 0); }
 
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr; } }
+
+/* per-car actions and inline status */
+.item .right { display: flex; align-items: center; gap: 14px; }
+.item .meta { text-align: right; display: grid; gap: 6px; justify-items: end; }
+.status-select { width: auto; padding: 4px 10px; border-radius: 99px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; cursor: pointer; border: 0; }
+.status-select.available { background: rgba(46,229,157,.16); color: var(--ok); }
+.status-select.reserved { background: rgba(255,181,71,.16); color: var(--warn); }
+.status-select.sold { background: rgba(255,92,124,.16); color: var(--bad); }
+.icon-btn { width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; font-size: 1rem; transition: transform .15s, border-color .2s; }
+.icon-btn:hover { transform: translateY(-2px); border-color: var(--a2); }
+.icon-btn.danger:hover { border-color: var(--bad); background: rgba(255,92,124,.15); }
+.btn.secondary { background: transparent; border: 1px solid var(--border); }
