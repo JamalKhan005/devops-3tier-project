@@ -24,3 +24,11 @@
 - Failing demo: PR #12 (`demo/failing-test`, broken Playwright assertion). GitHub Actions went RED automatically. Jenkins PR job is waiting on the GitHub API quota (anonymous = 60/h, exhausted by scans).
 - Fix: run `scripts/set-github-token.sh` (hidden prompt) then `cd ansible && ansible-playbook site.yml --limit ci`. After the demo: close PR #12 without merging and delete branch `demo/failing-test`.
 - Branch `feature/multibranch-ci` pushed (not yet PR'd to dev for the filter + token changes).
+
+## Update (2026-12-21): final evidence, guides, restart scripts
+- dev -> main merged (PR #14); Jenkins `main` build #2 green end to end (Sonar gate passed, Trivy 0 CRITICAL, Playwright, images pushed `2-13acffa`, deployed to EC2).
+- Jenkins Multibranch is webhook-triggered (proof: docs/terminal/m5-jenkins-auto-trigger.txt). Failing demo = PR #12 (closed, not merged).
+- New: scripts/capture_screens.sh (browser screenshots of every tool), scripts/aws-stop.sh / aws-start.sh (stop keeps data; start fixes IPs + webhook), scripts/make_private_guide.sh -> docs/CarVault-Logins-PRIVATE.docx (git-ignored, has passwords).
+- Report rebuilt (docs/CarVault-DevOps-Report.docx). Operating guide updated (docs/GUIDE.md + .docx).
+- Known: dev build #4 failed once on a checkout race (GitHub tip changed mid-checkout); #5 passed. Docker Hub web pages block headless browsers, so tags are shown from the Docker Hub API.
+- Next: tomorrow's demo -> run scripts/aws-start.sh. At the end of the project: terraform destroy (with approval).

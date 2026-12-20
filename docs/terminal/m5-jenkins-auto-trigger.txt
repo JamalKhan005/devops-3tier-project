@@ -1,0 +1,4 @@
+# Jenkins Multibranch: who started each build? (REST API, no manual trigger)
+dev/2 -> SUCCESS | ['Push event to branch dev']
+main/2 -> SUCCESS | ['Push event to branch main']
+PR-12/2 -> FAILURE | ['Branch indexing']

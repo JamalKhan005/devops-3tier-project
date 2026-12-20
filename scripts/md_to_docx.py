@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiny Markdown -> Word converter for docs/GUIDE.md (headings, tables, code blocks, bullets, numbered lists)."""
+"""Tiny Markdown -> Word converter (headings, tables, code blocks, bullets, numbered lists, images)."""
 import re, sys, pathlib
 from docx import Document
 from docx.shared import Pt, Inches
@@ -42,6 +42,14 @@ while i < len(lines):
                 for r in c.paragraphs[0].runs:
                     r.font.size = Pt(9); r.bold = r.bold or ri == 0
         doc.add_paragraph()
+    elif l.startswith("!["):
+        m = re.match(r"^!\[(.*?)\]\((.*?)\)", l)
+        img = (src.parent / m.group(2)).resolve()
+        if img.exists():
+            cap = doc.add_paragraph(); cap.add_run(m.group(1)).italic = True
+            doc.add_picture(str(img), width=Inches(6.2))
+        else:
+            doc.add_paragraph(f"[missing screenshot: {m.group(2)}]")
     elif l.startswith("# "): doc.add_heading(l[2:], 0)
     elif l.startswith("## "): doc.add_heading(l[3:], 1)
     elif l.startswith("### "): doc.add_heading(l[4:], 2)

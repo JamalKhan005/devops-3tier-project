@@ -1,12 +1,15 @@
-$ docker compose ps
-NAME                  IMAGE                            STATUS
-carvault-backend-1    jk0005/carvault-backend:1.0.0    Up 23 minutes (healthy)
-carvault-db-1         mysql:8.4                        Up 54 minutes (healthy)
-carvault-frontend-1   jk0005/carvault-frontend:1.0.0   Up 23 minutes (healthy)
+$ docker compose ps   # local stack
+NAME                  IMAGE                            COMMAND                  SERVICE    CREATED             STATUS                       
+carvault-backend-1    jk0005/carvault-backend:1.2.0    "docker-entrypoint.s…"   backend    About an hour ago   Up About an hour (healthy) 
+carvault-db-1         mysql:8.4                        "docker-entrypoint.s…"   db         3 hours ago         Up 3 hours (healthy)       
+carvault-frontend-1   jk0005/carvault-frontend:1.2.0   "/docker-entrypoint.…"   frontend   About an hour ago   Up About an hour (healthy) 
 
 $ docker images | grep carvault
-REPOSITORY                     TAG             SIZE
-jk0005/carvault-frontend       1.0.0           97MB
-jk0005/carvault-frontend       latest          97MB
-jk0005/carvault-backend        1.0.0           255MB
-jk0005/carvault-backend        latest          255MB
+jk0005/carvault-backend:1.0.0                                                                         24f14b8dad4f      
+jk0005/carvault-backend:1.1.0                                                                         c2d54399fcea      
+jk0005/carvault-backend:1.2.0                                                                         1aada5591d0b      
+jk0005/carvault-backend:latest                                                                        1aada5591d0b      
+jk0005/carvault-frontend:1.0.0                                                                        fe87be80fbfa      
+jk0005/carvault-frontend:1.1.0                                                                        a57c3eaa636e      
+jk0005/carvault-frontend:1.2.0                                                                        f5beeb5d41aa      
+jk0005/carvault-frontend:latest                                                                       f5beeb5d41aa      

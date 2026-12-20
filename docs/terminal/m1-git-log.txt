@@ -1,0 +1,44 @@
+$ git log --oneline --graph --decorate -n 28 origin/main
+*   13acffa (origin/main, origin/HEAD) Merge pull request #14 from JamalKhan005/dev
+|\  
+| *   d4ad91d (origin/dev) Merge pull request #15 from JamalKhan005/feature/untrack-build-artifacts
+| |\  
+| | * a915f10 (HEAD -> feature/untrack-build-artifacts, origin/feature/untrack-build-artifacts) Untrack generated test o
+| |/  
+| *   0a4c8c5 (dev) Merge pull request #13 from JamalKhan005/feature/multibranch-ci
+| |\  
+| | * d4c7b7c (origin/feature/multibranch-ci, feature/multibranch-ci) Evidence: Jenkins failing run (PR-12) console exce
+| | * d712932 Progress: multibranch + failing demo status
+| | * db2f9fa Jenkins: allow PR-* jobs, optional GitHub token credential (vault) to lift API rate limit
+| |/  
+| *   458eca4 Merge pull request #11 from JamalKhan005/feature/multibranch-ci
+| |\  
+| | * 2b5187e Jenkins: convert carvault job to Multibranch pipeline (auto-discovers branches/PRs via webhook)
+| |/  
+| * f2b5270 Progress: pipeline green on main
+* | e3c8fcb Merge pull request #10 from JamalKhan005/dev
+|\| 
+| *   325ec5a Merge pull request #9 from JamalKhan005/feature/sonar-gate-fixes
+| |\  
+| | * 08c512f (origin/feature/sonar-gate-fixes, feature/sonar-gate-fixes) Fix SonarQube findings (duplicate CSS selector
+| |/  
+* | 9721ba1 Merge pull request #8 from JamalKhan005/dev
+|\| 
+| *   1c8553e Merge pull request #7 from JamalKhan005/feature/crud
+| |\  
+| | * 5525388 (origin/feature/crud, feature/crud) Add edit, inline status change and delete (PUT/DELETE /api/items/:id),
+| * | dfec84f Merge pull request #6 from JamalKhan005/feature/registration
+| |\| 
+| | * e9ca4c5 (origin/feature/registration, feature/registration) Progress: sign-up added
+| | * 9f92385 Add self-service sign-up (POST /api/register, Create account tab), tests, v1.1.0; expand guide
+| * | 4a53a0e Merge pull request #5 from JamalKhan005/feature/evidence-and-fixes
+| |\| 
+| | * 9fd9526 (origin/feature/evidence-and-fixes, feature/evidence-and-fixes) Add operating guide (Markdown + Word) and 
+| | * af410bc Progress: GitHub Actions green
+| | * 3b2500d CI: use existing trivy-action tag v0.36.0
+| | * 09baf80 Fix Trivy/Jenkins/Sonar Ansible issues, dashboard container panels; add evidence, report generator, webhoo
+| * | 7f9f55d Merge pull request #4 from JamalKhan005/feature/k8s
+| |\| 
+| | * de5f4f0 (origin/feature/k8s, feature/k8s) Patch base images (0 CRITICAL), add k8s demo logs, update progress
+| | * 8686782 Fix container healthchecks to use 127.0.0.1 (alpine resolves localhost to IPv6)
+| | * 6de120e Add Kubernetes manifests (db, backend, frontend, HPA) and README
