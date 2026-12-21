@@ -127,27 +127,21 @@ Do NOT run `terraform destroy` unless you want to delete AWS completely. A destr
 
 ## 5. Starting everything again tomorrow (before the demonstration)
 
-Allow about 15 minutes, and do this at least 30 minutes before you present.
+Allow about 20 minutes, and start it at least 60 minutes before you present.
 
 Run in the WSL Ubuntu terminal:
 ```bash
 cd ~/devops-3tier-project
 scripts/aws-start.sh
 ```
-What it does, in order:
-1. Shows your current public IP. If your home or college network changed it, edit `my_ip_cidr` in `terraform/terraform.tfvars` to the new IP followed by /32 (this is what lets you reach Jenkins, SonarQube, Grafana and SSH), then continue.
-2. Starts the 3 EC2 instances. They get NEW public IP addresses. The containers, Jenkins and the exporters start by themselves (all have restart policies / are enabled).
-3. `terraform apply` - refreshes the new IPs and the Ansible inventory. Read the plan (only small in-place changes), type yes.
+What it does, in order (you type `yes` once, at the Terraform plan):
+1. Checks your current public IP and, if it changed, updates `my_ip_cidr` in `terraform/terraform.tfvars` by itself (this is what lets you reach Jenkins, SonarQube, Grafana and SSH).
+2. Starts the 3 EC2 instances. They get NEW public IP addresses. The containers, Jenkins and the exporters start by themselves.
+3. `terraform apply` - refreshes the new IPs and the firewall. Read the plan (a small change to the admin security group and the local inventory file) and type yes.
 4. Ansible on the ci-server (about 5 minutes) - updates Jenkins' own address.
 5. Replaces the GitHub webhook so GitHub notifies the new Jenkins address (this is what makes pushes trigger builds automatically).
-6. Rewrites docs/ACCESS.md with the new URLs and passwords and prints health checks (app health, Jenkins, SonarQube, Grafana, Prometheus targets up).
-
-Then start the local parts:
-```bash
-cd ~/devops-3tier-project
-docker compose up -d              # local app at http://localhost:8081
-minikube start                    # then: kubectl -n carvault get pods
-```
+6. Starts the local app (`docker compose up -d`) and Minikube (`minikube start`). The Kubernetes frontend pods may restart once or twice and then become Running; this is normal.
+7. Rewrites docs/ACCESS.md and this Word guide with the new URLs and passwords, and prints health checks (app, Jenkins, SonarQube, Grafana, Prometheus targets).
 
 Before the demo, check:
 - The app opens and you can log in (admin).
