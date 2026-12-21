@@ -96,6 +96,7 @@ Use `terraform destroy` only when the project is finished.
 * `docs/architecture.png` + `docs/architecture.md` - architecture.
 * `docs/CarVault-DevOps-Report.docx` - report with screenshots of every module (`python scripts/make_report.py`).
 * `docs/CarVault-Operating-Guide.docx` (source `docs/GUIDE.md`) - how everything works, shutdown/startup, Git/Actions/Jenkins, troubleshooting.
+* `docs/CarVault-Demo-Commands.docx` (source `docs/DEMO_COMMANDS.md`) - what runs where, commands to show every tool, and the commit-triggers-pipeline demo (no passwords).
 * `docs/CarVault-Logins-PRIVATE.docx` - logins + demo walkthrough (contains passwords, git-ignored; `scripts/make_private_guide.sh`).
 * `docs/screenshots/` (`scripts/capture_screens.sh`) and `docs/terminal/` (raw command output).
 

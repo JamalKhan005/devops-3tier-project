@@ -37,9 +37,16 @@ data "http" "github_meta" {
 }
 
 locals {
-  github_hooks = var.allow_github_webhooks ? [
-    for c in jsondecode(data.http.github_meta.response_body).hooks : c if !strcontains(c, ":")
-  ] : []
+  # Last known GitHub webhook ranges. Used only if api.github.com/meta cannot be read
+  # (for example "API rate limit exceeded" on a shared network), so terraform plan/apply never breaks.
+  github_hooks_fallback = [
+    "9.234.106.48/28", "9.234.98.160/28", "9.234.98.176/28",
+    "192.30.252.0/22", "185.199.108.0/22", "140.82.112.0/20", "143.55.64.0/20",
+  ]
+  github_hooks = var.allow_github_webhooks ? try(
+    [for c in jsondecode(data.http.github_meta.response_body).hooks : c if !strcontains(c, ":")],
+    local.github_hooks_fallback
+  ) : []
 }
 
 # ---------- Security groups ----------
