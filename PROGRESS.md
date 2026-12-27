@@ -32,3 +32,13 @@
 - Report rebuilt (docs/CarVault-DevOps-Report.docx). Operating guide updated (docs/GUIDE.md + .docx).
 - Known: dev build #4 failed once on a checkout race (GitHub tip changed mid-checkout); #5 passed. Docker Hub web pages block headless browsers, so tags are shown from the Docker Hub API.
 - Next: tomorrow's demo -> run scripts/aws-start.sh. At the end of the project: terraform destroy (with approval).
+
+## Update (2026-12-28): monitoring of containers + pods, report links, submission files
+- All 8 modules done and demonstrated. Branch cleanup: only main, dev, feature/multibranch-ci remain.
+- Grafana "CarVault Overview" (28 panels, as code): app overview, servers, Docker containers running per server (cAdvisor: app 4, ci 3, monitoring 3), Kubernetes pods (Minikube: 5 Running, deployments ready/desired, HPA, restarts), requests/latency.
+- Minikube pods reach the AWS Prometheus through k8s/monitoring (kube-state-metrics + Prometheus agent, remote write); scripts/k8s-monitoring.sh, run by aws-start.sh.
+- Report: clickable links (GitHub, Google Drive, Docker Hub, Actions, PRs), AWS servers/network and new Grafana screenshots. Code guide docs/CarVault-Code-Guide.docx.
+- Submission files in Windows Downloads\CarVault-submission (report, code guide, project zip without secrets). Upload to Drive by hand: the Drive connector account cannot write to the jkha8142 folder.
+- GitHub Actions on dev bc35994: success. Jenkins builds it after the next aws-start.sh.
+- State: AWS servers, local compose and Minikube are STOPPED (data kept). Restart: Docker Desktop, then scripts/aws-start.sh.
+- At the end of the project: terraform destroy (show plan, wait for approval).
