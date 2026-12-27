@@ -19,8 +19,11 @@ TERMINAL = [
     ("m3-pods-services", "Module 3 - Kubernetes (Minikube)", "Pods and services"),
     ("m3-scaling", "Module 3 - Kubernetes (Minikube)", "Scaling the backend 2 -> 4 -> 2"),
     ("m3-self-healing", "Module 3 - Kubernetes (Minikube)", "Self-healing: deleted pod is replaced"),
+    ("m7-k8s-monitoring", "Module 7 - Monitoring", "Minikube pod metrics sent to Prometheus (kube-state-metrics + Prometheus agent)"),
     ("m4-terraform-apply", "Module 4 - Terraform", "terraform apply: 13 resources and outputs"),
     ("m4-terraform-output", "Module 4 - Terraform", "terraform output: IPs and URLs"),
+    ("m4-aws-servers", "Module 4 - Terraform", "The 3 EC2 servers on AWS (aws ec2 describe-instances)"),
+    ("m4-aws-network", "Module 4 - Terraform", "VPC, subnet and security groups created by Terraform (AWS CLI)"),
     ("m4-ansible-recap", "Module 4 - Ansible", "ansible-playbook recap"),
     ("m5-jenkins-build1", "Module 5 - CI/CD", "Jenkins pipeline stages (build #1)"),
     ("m5-jenkins-auto-trigger", "Module 5 - CI/CD", "Builds started automatically by GitHub push events (webhook)"),
@@ -54,7 +57,11 @@ BROWSER = [
     ("m8-sonarqube-projects", "Module 8 - DevSecOps", "SonarQube projects overview"),
     ("m7-prometheus-targets", "Module 7 - Monitoring", "Prometheus targets (browser)"),
     ("m7-prometheus-alerts", "Module 7 - Monitoring", "Prometheus alerts (AppDown firing)"),
-    ("m7-grafana-dashboard", "Module 7 - Monitoring", "Grafana: CarVault Overview"),
+    ("m4-aws-console", "Module 4 - Terraform", "AWS console: the 3 EC2 instances"),
+    ("m7-grafana-dashboard", "Module 7 - Monitoring", "Grafana: CarVault Overview - app overview, servers and containers"),
+    ("m7-grafana-containers", "Module 7 - Monitoring", "Grafana: Docker containers running per server (cAdvisor)"),
+    ("m7-grafana-pods", "Module 7 - Monitoring", "Grafana: Kubernetes pods, deployments, HPA and restarts (Minikube)"),
+    ("m7-grafana-requests", "Module 7 - Monitoring", "Grafana: request rate and latency"),
     ("m7-grafana-datasource", "Module 7 - Monitoring", "Grafana provisioned data source"),
 ]
 
@@ -80,15 +87,39 @@ doc.add_heading("CarVault - DevOps Semester Project Report", 0)
 doc.add_paragraph("3-tier car inventory app with Git/GitHub, Docker, Kubernetes (Minikube), Terraform, Ansible, "
                   "Jenkins, GitHub Actions, Playwright/Selenium, Prometheus/Grafana, SonarQube and Trivy. "
                   "Screenshots below are generated from real command output and live dashboards.")
+def link(par, url, text=None):
+    """Adds a real, clickable hyperlink (blue, underlined) to a paragraph."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    rid = par.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid)
+    r = OxmlElement("w:r"); rpr = OxmlElement("w:rPr")
+    c = OxmlElement("w:color"); c.set(qn("w:val"), "0563C1"); rpr.append(c)
+    u = OxmlElement("w:u"); u.set(qn("w:val"), "single"); rpr.append(u)
+    r.append(rpr); tx = OxmlElement("w:t"); tx.text = text or url; r.append(tx); h.append(r)
+    par._p.append(h)
+
+LINKS = [
+    ("GitHub repository", "https://github.com/JamalKhan005/devops-3tier-project"),
+    ("Google Drive (project submission folder)", "https://drive.google.com/drive/folders/1eot-pTfpbsyEFQrz1ldbbK7K4Xvgk7OB?usp=drive_link"),
+    ("Google Drive (project zip: Project (CarVault))", "https://drive.google.com/drive/folders/1OnpVZL7AcSgQMuc20P6Z41_4dnVnMCV6"),
+    ("Docker Hub - backend image", "https://hub.docker.com/r/jk0005/carvault-backend"),
+    ("Docker Hub - frontend image", "https://hub.docker.com/r/jk0005/carvault-frontend"),
+    ("GitHub Actions runs", "https://github.com/JamalKhan005/devops-3tier-project/actions"),
+    ("Pull requests", "https://github.com/JamalKhan005/devops-3tier-project/pulls?q=is%3Apr"),
+]
+doc.add_heading("Links", 1)
+for label, url in LINKS:
+    par = doc.add_paragraph(style="List Bullet"); par.add_run(label + ": ").bold = True; link(par, url)
 doc.add_heading("Summary of results", 1)
 rows = [("Module", "Result"),
-    ("1 Git/GitHub", "main, dev and feature branches; 15 pull requests (merged through dev to main); commit history"),
+    ("1 Git/GitHub", "main, dev and feature branches; 23 pull requests (merged through dev to main); commit history"),
     ("2 Docker", "Multi-stage non-root images; compose with healthchecks and volume; tagged images on Docker Hub; app running on EC2"),
     ("3 Kubernetes", "Minikube: deployments, services, PVC, HPA; scaling 2->4->2 and self-healing demonstrated"),
     ("4 Terraform/Ansible", "13 AWS resources created; 3 servers configured by 8 Ansible roles with no manual steps"),
     ("5 CI/CD", "Jenkins Multibranch + GitHub Actions, started automatically by push events; deliberate failure stops at Playwright"),
     ("6 Testing", "Jest 15 tests, Playwright 9 tests, Selenium 2 tests; reports from the pipelines"),
-    ("7 Monitoring", "Prometheus (8 targets up), Grafana dashboard as code, AppDown alert demonstrated"),
+    ("7 Monitoring", "Prometheus (8 targets + Minikube pods via remote write), Grafana dashboard as code: app health, servers, containers running per server, Kubernetes pods; AppDown alert demonstrated"),
     ("8 DevSecOps", "SonarQube quality gate Passed; Trivy 0 CRITICAL (3 HIGH in a base-image library)")]
 t = doc.add_table(rows=len(rows), cols=2); t.style = "Light Grid Accent 1"
 for i, (a, b) in enumerate(rows):

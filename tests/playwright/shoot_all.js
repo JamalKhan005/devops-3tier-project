@@ -51,9 +51,23 @@ const J = `http://${CI}:8080`;
     const gctx = await b.newContext({ viewport: { width: 1600, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
     await gctx.request.post(`http://${MON}:3000/login`, { data: { user: 'admin', password: E.GRAFANA_PW } });
     const g = await gctx.newPage();
-    await g.goto(`http://${MON}:3000/d/carvault/carvault-overview?orgId=1&from=now-30m&to=now&kiosk`, { waitUntil: 'networkidle', timeout: 90000 });
-    await g.waitForTimeout(8000);
-    await g.screenshot({ path: OUT + 'm7-grafana-dashboard.png' }); console.log('saved grafana');
+    // Tall window so every row of the dashboard is rendered, then one screenshot per section.
+    await g.setViewportSize({ width: 1600, height: 2400 });
+    await g.goto(`http://${MON}:3000/d/carvault/carvault-overview?orgId=1&from=now-1h&to=now&kiosk`, { waitUntil: 'networkidle', timeout: 90000 });
+    await g.waitForTimeout(10000);
+    await g.screenshot({ path: OUT + 'm7-grafana-full.png', fullPage: true }); console.log('saved grafana full');
+    const rows = ['App overview', 'Servers (node-exporter', 'Docker containers (cAdvisor)', 'Kubernetes pods (Minikube', 'Requests (backend'];
+    const ys = [];
+    for (const r of rows) { const bb = await g.getByText(r).first().boundingBox(); ys.push(bb ? Math.max(0, bb.y - 10) : null); }
+    const clip = async (name, y1, y2) => {
+      if (y1 == null || y2 == null) return console.log('SKIP', name);
+      await g.screenshot({ path: OUT + name + '.png', clip: { x: 0, y: y1, width: 1600, height: y2 - y1 } }); console.log('saved', name);
+    };
+    await clip('m7-grafana-dashboard', ys[0], ys[2]);
+    await clip('m7-grafana-containers', ys[2], ys[3]);
+    await clip('m7-grafana-pods', ys[3], ys[4]);
+    await clip('m7-grafana-requests', ys[4], ys[4] + 360);
+    await g.setViewportSize({ width: 1600, height: 900 });
     await g.goto(`http://${MON}:3000/connections/datasources`, { waitUntil: 'networkidle' }); await g.waitForTimeout(2000);
     await g.screenshot({ path: OUT + 'm7-grafana-datasource.png' }); console.log('saved grafana ds');
   });

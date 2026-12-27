@@ -1,0 +1,31 @@
+# Prometheus in "agent" mode inside Minikube.
+# Minikube runs on the laptop, so the Prometheus on AWS cannot reach it. Instead this agent scrapes
+# kube-state-metrics and PUSHES the data (remote_write) to the Prometheus on the monitoring-server.
+# The config (with the monitoring-server IP) is the ConfigMap "prometheus-agent-config",
+# created by scripts/k8s-monitoring.sh because that IP changes on every EC2 restart.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: prometheus-agent, namespace: monitoring }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: prometheus-agent } }
+  template:
+    metadata: { labels: { app: prometheus-agent } }
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.55.1
+          args:
+            - --enable-feature=agent
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.agent.path=/prometheus
+          ports: [{ containerPort: 9090 }]
+          resources: { requests: { cpu: 20m, memory: 64Mi }, limits: { cpu: 200m, memory: 256Mi } }
+          volumeMounts:
+            - { name: config, mountPath: /etc/prometheus }
+            - { name: data, mountPath: /prometheus }
+      volumes:
+        - name: config
+          configMap: { name: prometheus-agent-config }
+        - name: data
+          emptyDir: {}

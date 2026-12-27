@@ -1,0 +1,24 @@
+$ kubectl get pods -n monitoring
+NAME                                  READY   STATUS    RESTARTS   AGE
+kube-state-metrics-6597f888ff-bdnvh   1/1     Running   0          3m38s
+prometheus-agent-6dc8ff5bcc-44mhs     1/1     Running   0          3m38s
+
+$ kubectl get pods -n carvault
+NAME                        READY   STATUS    RESTARTS        AGE
+backend-6ff8994755-jqmdc    1/1     Running   4 (4m37s ago)   7d3h
+backend-6ff8994755-rdw6n    1/1     Running   4 (4m37s ago)   7d3h
+db-655d8c86c6-62v47         1/1     Running   4 (4m37s ago)   7d3h
+frontend-5655ff54cf-m5wjt   1/1     Running   11 (4m8s ago)   7d3h
+frontend-5655ff54cf-rvkcc   1/1     Running   11 (4m7s ago)   7d3h
+
+$ curl Prometheus (AWS): pods received from Minikube
+  cluster=minikube pod=frontend-5655ff54cf-rvkcc    phase=Running
+  cluster=minikube pod=backend-6ff8994755-jqmdc     phase=Running
+  cluster=minikube pod=db-655d8c86c6-62v47          phase=Running
+  cluster=minikube pod=frontend-5655ff54cf-m5wjt    phase=Running
+  cluster=minikube pod=backend-6ff8994755-rdw6n     phase=Running
+
+$ curl Prometheus (AWS): containers running per server (cAdvisor)
+  monitoring-server  4 containers
+  ci-server          3 containers
+  app-server         4 containers
