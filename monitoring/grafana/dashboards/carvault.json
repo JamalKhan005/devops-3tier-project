@@ -6,15 +6,28 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "10s",
   "time": {
-    "from": "now-30m",
+    "from": "now-1h",
     "to": "now"
   },
   "panels": [
     {
       "id": 1,
+      "type": "row",
+      "title": "App overview (CarVault on the AWS app-server)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 2,
       "title": "Backend up",
       "type": "stat",
       "datasource": {
@@ -23,15 +36,17 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
-        "w": 4,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "expr": "up{job=\"carvault-backend\"}",
-          "legendFormat": "backend"
+          "legendFormat": "backend",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -49,13 +64,68 @@
                 "value": 1
               }
             ]
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 2,
+      "id": 3,
+      "title": "Availability (1h)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 3,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg_over_time(up{job=\"carvault-backend\"}[1h]) * 100",
+          "legendFormat": "availability",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 95
+              },
+              {
+                "color": "green",
+                "value": 99
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
       "title": "Requests / sec",
       "type": "stat",
       "datasource": {
@@ -63,16 +133,18 @@
         "uid": "prom"
       },
       "gridPos": {
-        "x": 4,
-        "y": 0,
-        "w": 5,
+        "x": 7,
+        "y": 1,
+        "w": 4,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(rate(http_requests_total[1m]))",
-          "legendFormat": "req/s"
+          "legendFormat": "req/s",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -86,13 +158,17 @@
                 "value": null
               }
             ]
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 3,
+      "id": 5,
       "title": "Total requests",
       "type": "stat",
       "datasource": {
@@ -100,16 +176,18 @@
         "uid": "prom"
       },
       "gridPos": {
-        "x": 9,
-        "y": 0,
-        "w": 5,
+        "x": 11,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "expr": "sum(http_requests_total)",
-          "legendFormat": "total"
+          "legendFormat": "total",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -123,14 +201,18 @@
                 "value": null
               }
             ]
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 4,
-      "title": "Firing alerts",
+      "id": 6,
+      "title": "5xx errors / sec",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -138,15 +220,64 @@
       },
       "gridPos": {
         "x": 14,
-        "y": 0,
-        "w": 5,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{status=~\"5..\"}[2m])) or vector(0)",
+          "legendFormat": "5xx",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Firing alerts",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 17,
+        "y": 1,
+        "w": 3,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
-          "legendFormat": "alerts"
+          "legendFormat": "alerts",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -164,30 +295,36 @@
                 "value": 1
               }
             ]
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 5,
-      "title": "Targets up",
+      "id": 8,
+      "title": "Prometheus targets up",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "prom"
       },
       "gridPos": {
-        "x": 19,
-        "y": 0,
-        "w": 5,
+        "x": 20,
+        "y": 1,
+        "w": 4,
         "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "expr": "count(up == 1)",
-          "legendFormat": "up"
+          "legendFormat": "up",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -201,14 +338,31 @@
                 "value": null
               }
             ]
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "type": "row",
+      "title": "Servers (node-exporter on the 3 EC2 instances)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
       }
     },
     {
-      "id": 6,
-      "title": "CPU usage % (per host)",
+      "id": 10,
+      "title": "CPU usage % (per server)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -216,15 +370,17 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 6,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
           "refId": "A",
           "expr": "100 - (avg by (host) (rate(node_cpu_seconds_total{mode=\"idle\"}[2m])) * 100)",
-          "legendFormat": "{{host}}"
+          "legendFormat": "{{host}}",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -232,11 +388,12 @@
           "unit": "percent"
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 7,
-      "title": "Memory usage % (per host)",
+      "id": 11,
+      "title": "Memory usage % (per server)",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -244,15 +401,17 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 6,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
           "refId": "A",
           "expr": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100",
-          "legendFormat": "{{host}}"
+          "legendFormat": "{{host}}",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -260,10 +419,152 @@
           "unit": "percent"
         },
         "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Docker containers (cAdvisor)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
       }
     },
     {
-      "id": 8,
+      "id": 13,
+      "title": "Containers running (all servers)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 4,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(container_memory_working_set_bytes{id=~\"/system.slice/docker-.*scope\"})",
+          "legendFormat": "containers",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 14,
+      "title": "Containers running per server",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 14,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by (host) (container_memory_working_set_bytes{id=~\"/system.slice/docker-.*scope\"})",
+          "legendFormat": "{{host}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      },
+      "description": "ci-server: Jenkins build containers, SonarQube, Postgres, cAdvisor. app-server: frontend, backend, MySQL, cAdvisor. monitoring-server: Prometheus, Grafana, cAdvisor."
+    },
+    {
+      "id": 15,
+      "title": "Containers running over time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by (host) (container_memory_working_set_bytes{id=~\"/system.slice/docker-.*scope\"})",
+          "legendFormat": "{{host}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 16,
       "title": "Container CPU (cores)",
       "type": "timeseries",
       "datasource": {
@@ -272,15 +573,17 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 21,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
           "refId": "A",
           "expr": "sum by (host, container) (label_replace(rate(container_cpu_usage_seconds_total{id=~\"/system.slice/docker-.*scope\"}[2m]), \"container\", \"$1\", \"id\", \".*docker-(.{12}).*\"))",
-          "legendFormat": "{{host}} {{container}}"
+          "legendFormat": "{{host}} {{container}}",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -288,10 +591,11 @@
           "unit": "short"
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 9,
+      "id": 17,
       "title": "Container memory",
       "type": "timeseries",
       "datasource": {
@@ -300,15 +604,17 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 21,
         "w": 12,
-        "h": 8
+        "h": 7
       },
       "targets": [
         {
           "refId": "A",
           "expr": "sum by (host, container) (label_replace(container_memory_working_set_bytes{id=~\"/system.slice/docker-.*scope\"}, \"container\", \"$1\", \"id\", \".*docker-(.{12}).*\"))",
-          "legendFormat": "{{host}} {{container}}"
+          "legendFormat": "{{host}} {{container}}",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -316,10 +622,368 @@
           "unit": "bytes"
         },
         "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 18,
+      "type": "row",
+      "title": "Kubernetes pods (Minikube, namespace carvault)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 1
       }
     },
     {
-      "id": 10,
+      "id": 19,
+      "title": "Pods running",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"carvault\",phase=\"Running\"})",
+          "legendFormat": "running",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 20,
+      "title": "Pods not running",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(kube_pod_status_phase{namespace=\"carvault\",phase=~\"Pending|Failed|Unknown\"}) or vector(0)",
+          "legendFormat": "not running",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 21,
+      "title": "Deployments: ready / desired replicas",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 29,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"carvault\"}",
+          "legendFormat": "{{deployment}} ready",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kube_deployment_spec_replicas{namespace=\"carvault\"}",
+          "legendFormat": "{{deployment}} desired",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 22,
+      "title": "Pods (name and status)",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_pod_status_phase{namespace=\"carvault\"} == 1",
+          "legendFormat": "{{host}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "cluster": true,
+              "uid": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Pods by status over time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (phase) (kube_pod_status_phase{namespace=\"carvault\"})",
+          "legendFormat": "{{phase}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 24,
+      "title": "Backend autoscaler (HPA) replicas",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 37,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"carvault\"}",
+          "legendFormat": "current",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kube_horizontalpodautoscaler_spec_max_replicas{namespace=\"carvault\"}",
+          "legendFormat": "max",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "kube_horizontalpodautoscaler_spec_min_replicas{namespace=\"carvault\"}",
+          "legendFormat": "min",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 25,
+      "title": "Pod restarts (self-healing)",
+      "type": "bargauge",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 37,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (kube_pod_container_status_restarts_total{namespace=\"carvault\"})",
+          "legendFormat": "{{pod}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "row",
+      "title": "Requests (backend /metrics)",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 27,
       "title": "Request rate by route",
       "type": "timeseries",
       "datasource": {
@@ -328,7 +992,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 45,
         "w": 12,
         "h": 8
       },
@@ -336,7 +1000,9 @@
         {
           "refId": "A",
           "expr": "sum by (route, status) (rate(http_requests_total[1m]))",
-          "legendFormat": "{{route}} {{status}}"
+          "legendFormat": "{{route}} {{status}}",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -344,10 +1010,11 @@
           "unit": "reqps"
         },
         "overrides": []
-      }
+      },
+      "options": {}
     },
     {
-      "id": 11,
+      "id": 28,
       "title": "Latency p50 / p95 / p99",
       "type": "timeseries",
       "datasource": {
@@ -356,7 +1023,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 45,
         "w": 12,
         "h": 8
       },
@@ -364,17 +1031,23 @@
         {
           "refId": "A",
           "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[2m])))",
-          "legendFormat": "p50"
+          "legendFormat": "p50",
+          "instant": false,
+          "range": true
         },
         {
           "refId": "B",
           "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[2m])))",
-          "legendFormat": "p95"
+          "legendFormat": "p95",
+          "instant": false,
+          "range": true
         },
         {
           "refId": "C",
           "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[2m])))",
-          "legendFormat": "p99"
+          "legendFormat": "p99",
+          "instant": false,
+          "range": true
         }
       ],
       "fieldConfig": {
@@ -382,7 +1055,8 @@
           "unit": "s"
         },
         "overrides": []
-      }
+      },
+      "options": {}
     }
   ]
 }

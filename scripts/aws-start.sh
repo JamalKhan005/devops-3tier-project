@@ -37,6 +37,7 @@ bash scripts/create-webhook.sh | grep -E "webhook" || true
 echo "== 7/8 local app + Minikube"
 docker compose up -d
 minikube start >/dev/null 2>&1 && echo "minikube started (frontend pods may restart once or twice, then become Running)"
+bash scripts/k8s-monitoring.sh "$MON" >/dev/null 2>&1 && echo "Minikube pod metrics -> Prometheus on $MON"
 
 echo "== 8/8 access table + private guide"
 bash scripts/write-access.sh >/dev/null 2>&1 && echo "docs/ACCESS.md updated"
